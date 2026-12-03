@@ -287,11 +287,12 @@
     padding: 16px 24px;
     gap: 18px;
     align-items: center;
+    justify-content: center;
   }
 
   .stack-col {
     position: relative;
-    flex: 1;
+    flex: 0 0 auto;
     height: 100%;
     border-radius: 30px;
     overflow: hidden;
@@ -686,7 +687,7 @@
             <div class="v-track" id="left-v-track">
               <!-- L0: Analog Watch Face -->
               <div class="v-card" style="align-items:center; justify-content:center; padding:12px;">
-                <canvas id="widget-analog-canvas" style="max-width:100%; max-height:100%;"></canvas>
+                <canvas id="widget-analog-canvas" style="display:block; flex-shrink:0;"></canvas>
               </div>
               <!-- L1: Two-Line Big Digital Clock -->
               <div class="v-card" id="left-digital-card">
@@ -695,8 +696,8 @@
                   <span id="wd-ampm" style="color:rgba(255,255,255,0.7); font-size:14px; font-weight:800;"></span>
                 </div>
                 <div>
-                  <div id="wd-hh" class="tnum" style="font-size:clamp(60px, 21vh, 96px); line-height:0.92; font-weight:900; letter-spacing:-3px;">12</div>
-                  <div class="tnum" style="font-size:clamp(48px, 16vh, 76px); line-height:0.95; font-weight:900; letter-spacing:-2px;">
+                  <div id="wd-hh" class="tnum" style="font-size:clamp(48px, calc(var(--card-h, 300px) * 0.28), 96px); line-height:0.92; font-weight:900; letter-spacing:-3px;">12</div>
+                  <div class="tnum" style="font-size:clamp(38px, calc(var(--card-h, 300px) * 0.22), 76px); line-height:0.95; font-weight:900; letter-spacing:-2px;">
                     <span id="wd-mm">00</span><span id="wd-ss" style="color:var(--accent);">:00</span>
                   </div>
                 </div>
@@ -782,8 +783,8 @@
               <div id="sw-md" style="font-size:28px; font-weight:800;"></div>
               <div id="sw-weather" style="font-size:14px; color:rgba(255,255,255,0.7); margin-top:6px;"></div>
             </div>
-            <div style="height:92%; aspect-ratio:1/1; display:flex; align-items:center; justify-content:center;">
-              <canvas id="swiss-analog-canvas" style="max-width:100%; max-height:100%;"></canvas>
+            <div id="swiss-analog-wrap" style="display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <canvas id="swiss-analog-canvas" style="display:block; flex-shrink:0;"></canvas>
             </div>
             <div style="flex:1; display:flex; flex-direction:column; align-items:flex-end; gap:6px; text-align:right;">
               <div style="font-size:12px; font-weight:800; color:var(--accent); letter-spacing:1.2px;">STANDBY CLOCK</div>
@@ -859,7 +860,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <div>
           <div style="font-size:20px; font-weight:800;">StandBy Settings</div>
-          <div style="font-size:12px; color:rgba(255,255,255,0.55);">iPhone 6s Plus / iOS Safari Edition · v1.5.1</div>
+          <div style="font-size:12px; color:rgba(255,255,255,0.55);">iPhone 6s Plus / iOS Safari Edition · v1.5.2</div>
         </div>
         <button id="close-settings-btn" class="s-btn" style="border-radius:99px; padding:8px 18px;">Done</button>
       </div>
@@ -1178,11 +1179,65 @@
       sf.style.borderRadius = '16px';
       sf.style.overflow = 'hidden';
     }
+    applyWidgetProportions();
     requestAnimationFrame(function() {
+      applyWidgetProportions();
       var d = new Date(nowMs());
       drawAnalogWatch(document.getElementById('widget-analog-canvas'), d, settings.watchFaceIdx);
       drawAnalogWatch(document.getElementById('swiss-analog-canvas'), d, settings.watchFaceIdx);
     });
+  }
+
+  function applyWidgetProportions() {
+    var sf = document.getElementById('safe-frame');
+    var pw = document.getElementById('page-widgets');
+    var wl = document.querySelector('.widgets-layout');
+    var ls = document.getElementById('left-stack');
+    var rs = document.getElementById('right-stack');
+    if (!sf || !pw || !wl || !ls || !rs) return;
+    var w = pw.clientWidth || sf.clientWidth || window.innerWidth;
+    var h = pw.clientHeight || sf.clientHeight || window.innerHeight;
+    if (w <= 0 || h <= 0) return;
+
+    var cardW, cardH, gap;
+    if (w >= h) {
+      gap = Math.round(Math.max(14, Math.min(34, w * 0.03)));
+      var padX = Math.round(Math.max(32, w * 0.07));
+      var padY = Math.round(Math.max(24, h * 0.12));
+      var availH = Math.max(160, h - padY);
+      var availW = Math.max(160, (w - padX - gap) / 2);
+      cardW = Math.floor(Math.min(availW, availH * 1.08));
+      cardH = Math.floor(Math.min(availH, cardW * 1.02));
+      wl.style.flexDirection = 'row';
+      wl.style.padding = Math.round(padY / 2) + 'px ' + Math.round(padX / 2) + 'px';
+    } else {
+      gap = 12;
+      var availWp = Math.max(180, w - 28);
+      var availHp = Math.max(160, (h - 92) / 2);
+      cardH = Math.floor(Math.min(availHp, availWp));
+      cardW = Math.floor(Math.min(availWp, cardH * 1.12));
+      wl.style.flexDirection = 'column';
+      wl.style.padding = '54px 14px 14px';
+    }
+    var radius = Math.round(Math.min(cardW, cardH) * 0.13);
+    wl.style.gap = gap + 'px';
+    [ls, rs].forEach(function(col) {
+      col.style.flex = '0 0 auto';
+      col.style.width = cardW + 'px';
+      col.style.height = cardH + 'px';
+      col.style.borderRadius = radius + 'px';
+    });
+    sf.style.setProperty('--card-h', cardH + 'px');
+
+    var swWrap = document.getElementById('swiss-analog-wrap');
+    var pc = document.getElementById('page-clocks');
+    if (swWrap && pc) {
+      var cw = pc.clientWidth || w;
+      var ch = pc.clientHeight || h;
+      var swDim = Math.max(120, Math.floor(Math.min(ch * 0.84, cw * 0.42)));
+      swWrap.style.width = swDim + 'px';
+      swWrap.style.height = swDim + 'px';
+    }
   }
 
   // HUD Auto-hide
@@ -1432,7 +1487,13 @@
   function drawAnalogWatch(canvas, date, faceIdx) {
     if (!canvas) return;
     var parent = canvas.parentNode;
-    var dim = Math.min(parent.clientWidth || 240, parent.clientHeight || 240);
+    var cs = window.getComputedStyle(parent);
+    var padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    var padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    var dim = Math.floor(Math.min(
+      Math.max(0, (parent.clientWidth || 240) - padX),
+      Math.max(0, (parent.clientHeight || 240) - padY)
+    ));
     if (dim <= 0) return;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (canvas.width !== Math.round(dim * dpr) || canvas.height !== Math.round(dim * dpr)) {
@@ -1616,7 +1677,7 @@
     for (var b = 0; b < first; b++) html += '<span></span>';
     for (var day = 1; day <= daysInMonth; day++) {
       var isToday = day === today;
-      html += '<div style="display:flex;align-items:center;justify-content:center;"><span style="width:26px;height:26px;line-height:26px;border-radius:50%;' +
+      html += '<div style="display:flex;align-items:center;justify-content:center;"><span style="display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:26px;height:26px;border-radius:50%;' +
         (isToday ? 'background:var(--highlight);color:#000;font-weight:900;' : 'color:#fff;') + '">' + day + '</span></div>';
     }
     html += '</div>';
