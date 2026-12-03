@@ -56,6 +56,9 @@
     height: 100%;
     background: #000;
     overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   #safe-frame {
@@ -670,6 +673,30 @@
     .widgets-layout { padding: 12px 18px; gap: 14px; }
     .v-card { padding: 14px 18px; }
   }
+
+  #app.cursor-hidden, #app.cursor-hidden * {
+    cursor: none !important;
+  }
+
+  #fs-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(20, 22, 31, 0.94);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    padding: 9px 18px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    z-index: 95;
+    display: none;
+    text-align: center;
+    max-width: 90vw;
+  }
 </style>
 </head>
 <body>
@@ -833,8 +860,13 @@
       <button class="mode-tab" data-page="2">Photos</button>
       <button class="mode-tab" data-page="3">UniClock</button>
     </div>
-    <button class="hud-pill" id="open-settings-btn">⚙ Settings</button>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button class="hud-pill" id="fullscreen-btn">⛶ Fullscreen</button>
+      <button class="hud-pill" id="open-settings-btn">⚙ Settings</button>
+    </div>
   </div>
+
+  <div id="fs-toast"></div>
 
   <!-- Dynamic Island Overlay -->
   <div id="dynamic-island-wrap" style="display:none;">
@@ -878,10 +910,21 @@
   // Safari 15 --vh fix
   function updateVh() {
     document.documentElement.style.setProperty('--vh', (window.innerHeight * 0.01) + 'px');
+    if (typeof applyAspectRatio === 'function') applyAspectRatio();
   }
   updateVh();
   window.addEventListener('resize', updateVh);
   window.addEventListener('orientationchange', function() { setTimeout(updateVh, 150); });
+
+  var ASPECT_RATIOS = [
+    { label: 'Auto (Fill)', ratio: null },
+    { label: '20:9 Phone', ratio: 20 / 9 },
+    { label: '19.5:9 iPhone', ratio: 19.5 / 9 },
+    { label: '16:9 Classic', ratio: 16 / 9 },
+    { label: '16:10 MacBook', ratio: 16 / 10 },
+    { label: '4:3 iPad', ratio: 4 / 3 },
+    { label: '21:9 Ultrawide', ratio: 21 / 9 }
+  ];
 
   var PALETTES = [
     { name: 'Ocean Cyan', primary: '#38BDF8', secondary: '#2563EB', highlight: '#FF9500' },
@@ -932,6 +975,7 @@
     brightness: 0.85,
     accentIdx: 0,
     watchFaceIdx: 0,
+    aspectRatioIdx: 0,
     timeSyncUrl: '',
     city: 'Hong Kong',
     lat: 22.3193,
@@ -1139,9 +1183,98 @@
     if (document.visibilityState === 'visible') requestWakeLock();
   });
 
+  // Cross-browser Fullscreen (Safari/Chrome/Edge/Firefox + iOS fallback)
+  function isFullscreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  var fsToastTimer = null;
+  function showFsToast(msg) {
+    var toast = document.getElementById('fs-toast');
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    clearTimeout(fsToastTimer);
+    fsToastTimer = setTimeout(function() { toast.style.display = 'none'; }, 4000);
+  }
+
+  function updateFullscreenBtn() {
+    var btn = document.getElementById('fullscreen-btn');
+    if (!btn) return;
+    if (window.navigator.standalone === true) {
+      btn.style.display = 'none';
+      return;
+    }
+    btn.textContent = isFullscreen() ? '✕ Exit Full' : '⛶ Fullscreen';
+  }
+
+  function toggleFullscreen() {
+    if (isFullscreen()) {
+      if (document.exitFullscreen) {
+        document.exitFullscreen().catch(function(){});
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+      return;
+    }
+    var docEl = document.documentElement;
+    if (docEl.requestFullscreen) {
+      docEl.requestFullscreen().catch(function() {
+        window.scrollTo(0, 1);
+        showFsToast('On iPhone Safari, tap Share \u2192 Add to Home Screen for true borderless fullscreen.');
+      });
+    } else if (docEl.webkitRequestFullscreen) {
+      try {
+        docEl.webkitRequestFullscreen();
+      } catch (e) {
+        window.scrollTo(0, 1);
+        showFsToast('On iPhone Safari, tap Share \u2192 Add to Home Screen for true borderless fullscreen.');
+      }
+    } else {
+      window.scrollTo(0, 1);
+      showFsToast('On iPhone Safari, tap Share \u2192 Add to Home Screen for true borderless fullscreen.');
+    }
+  }
+
+  document.addEventListener('fullscreenchange', function() { updateFullscreenBtn(); setTimeout(applyAspectRatio, 80); });
+  document.addEventListener('webkitfullscreenchange', function() { updateFullscreenBtn(); setTimeout(applyAspectRatio, 80); });
+
+  function applyAspectRatio() {
+    var sf = document.getElementById('safe-frame');
+    if (!sf) return;
+    var opt = ASPECT_RATIOS[settings.aspectRatioIdx] || ASPECT_RATIOS[0];
+    if (!opt || !opt.ratio) {
+      sf.style.width = '100%';
+      sf.style.height = '100%';
+      sf.style.border = 'none';
+      sf.style.borderRadius = '0px';
+      sf.style.overflow = 'visible';
+    } else {
+      var vw = window.innerWidth;
+      var vh = window.innerHeight;
+      var fw = vw;
+      var fh = Math.round(vw / opt.ratio);
+      if (fh > vh) {
+        fh = vh;
+        fw = Math.round(vh * opt.ratio);
+      }
+      sf.style.width = fw + 'px';
+      sf.style.height = fh + 'px';
+      sf.style.border = '1px solid rgba(255,255,255,0.10)';
+      sf.style.borderRadius = '16px';
+      sf.style.overflow = 'hidden';
+    }
+    requestAnimationFrame(function() {
+      var d = new Date(nowMs());
+      drawAnalogWatch(document.getElementById('widget-analog-canvas'), d, settings.watchFaceIdx);
+      drawAnalogWatch(document.getElementById('swiss-analog-canvas'), d, settings.watchFaceIdx);
+    });
+  }
+
   // HUD Auto-hide
   function showHud() {
     hudVisible = true;
+    document.getElementById('app').classList.remove('cursor-hidden');
     document.getElementById('top-hud').classList.remove('hidden');
     document.getElementById('left-dots').classList.remove('hidden');
     document.getElementById('right-dots').classList.remove('hidden');
@@ -1164,6 +1297,9 @@
     document.getElementById('uniq-hud').classList.add('hidden');
     document.getElementById('pf-add-btn').style.opacity = '0';
     document.getElementById('dynamic-island-wrap').classList.remove('hud-offset');
+    if (isFullscreen() || !('ontouchstart' in window)) {
+      document.getElementById('app').classList.add('cursor-hidden');
+    }
   }
 
   // Horizontal & Vertical Paging
@@ -2196,6 +2332,9 @@
     var watchChips = WATCH_FACES.map(function(w, i) {
       return '<button class="s-chip' + (settings.watchFaceIdx === i ? ' active' : '') + '" data-wface="' + i + '">' + w + '</button>';
     }).join('');
+    var ratioChips = ASPECT_RATIOS.map(function(ar, i) {
+      return '<button class="s-chip' + (settings.aspectRatioIdx === i ? ' active' : '') + '" data-aratio="' + i + '">' + ar.label + '</button>';
+    }).join('');
     var uniqLightSwatches = UNIQ_LIGHT_BG.map(function(o, i) {
       return '<div class="swatch' + (settings.uniqLightIdx === i ? ' active' : '') + '" data-ulight="' + i + '" style="background:' + o.color + ';"></div>';
     }).join('');
@@ -2222,6 +2361,8 @@
         '<div class="s-card"><div style="display:flex;gap:10px;">' + paletteSwatches + '</div></div>' +
         '<div class="s-label">ANALOG WATCH FACE</div>' +
         '<div class="s-card"><div class="chip-grid">' + watchChips + '</div></div>' +
+        '<div class="s-label">SCREEN ASPECT RATIO</div>' +
+        '<div class="s-card"><div class="chip-grid">' + ratioChips + '</div></div>' +
         '<div class="s-label">IPHONE 6S PLUS DOCK TIP</div>' +
         '<div class="s-card" style="font-size:11px;color:rgba(255,255,255,0.68);line-height:1.45;">For fullscreen StandBy: tap Safari Share → <strong>Add to Home Screen</strong>. On iOS 15, set <em>Settings → Display &amp; Brightness → Auto-Lock → Never</em> while docked.</div>' +
       '</div>' +
@@ -2295,6 +2436,7 @@
     }
     bindChips('data-accent', function(v) { settings.accentIdx = parseInt(v, 10); saveSettings(); applyThemeVars(); renderSettingsModal(); });
     bindChips('data-wface', function(v) { settings.watchFaceIdx = parseInt(v, 10); saveSettings(); renderSettingsModal(); });
+    bindChips('data-aratio', function(v) { settings.aspectRatioIdx = parseInt(v, 10); saveSettings(); applyAspectRatio(); renderSettingsModal(); });
     bindChips('data-ssec', function(v) { settings.slideSec = parseInt(v, 10); saveSettings(); restartPhotoTimer(); renderSettingsModal(); });
     bindChips('data-ubeat', function(v) { settings.uniqBeatSec = parseInt(v, 10); saveSettings(); updateUniqClock(new Date(nowMs())); renderSettingsModal(); });
     bindChips('data-umode', function(v) { settings.uniqBgMode = parseInt(v, 10); saveSettings(); updateUniqClock(new Date(nowMs())); renderSettingsModal(); });
@@ -2444,9 +2586,16 @@
     lastUniqBeat = -1; updateUniqClock(new Date(nowMs()));
   });
 
+  document.getElementById('fullscreen-btn').addEventListener('click', function(e) {
+    e.stopPropagation();
+    showHud();
+    toggleFullscreen();
+  });
+
   document.getElementById('open-settings-btn').addEventListener('click', function(e) {
     e.stopPropagation();
     clearTimeout(hudTimer);
+    document.getElementById('app').classList.remove('cursor-hidden');
     renderSettingsModal();
     document.getElementById('settings-modal').classList.add('open');
     renderMediaUi();
@@ -2461,6 +2610,78 @@
     if (hudVisible) hideHud(); else showHud();
   });
 
+  // Desktop & Browser Ergonomics (Mouse Move, Double-Click, Wheel, Keyboard Shortcuts)
+  document.addEventListener('mousemove', function(e) {
+    document.getElementById('app').classList.remove('cursor-hidden');
+    if (e.clientY < 76 && !hudVisible && !document.getElementById('settings-modal').classList.contains('open')) {
+      showHud();
+    }
+  });
+
+  document.getElementById('app').addEventListener('dblclick', function(e) {
+    if (document.getElementById('settings-modal').classList.contains('open')) return;
+    if (e.target && e.target.closest && e.target.closest('button, input, textarea, #dynamic-island, .settings-sheet')) return;
+    toggleFullscreen();
+  });
+
+  var lastWheelAt = 0;
+  function attachWheelPager(elId, onStep) {
+    var el = document.getElementById(elId);
+    if (!el) return;
+    el.addEventListener('wheel', function(e) {
+      if (Math.abs(e.deltaY) < 12) return;
+      var t = Date.now();
+      if (t - lastWheelAt < 260) return;
+      lastWheelAt = t;
+      showHud();
+      onStep(e.deltaY > 0 ? 1 : -1);
+    }, { passive: true });
+  }
+  attachWheelPager('left-stack', function(step) { setLeftStack(settings.leftIdx + step); });
+  attachWheelPager('right-stack', function(step) { setRightStack(settings.rightIdx + step); });
+  attachWheelPager('page-clocks', function(step) { setClockStyle(settings.clockStyle + step); });
+
+  document.addEventListener('keydown', function(e) {
+    var tag = document.activeElement && document.activeElement.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    var modalOpen = document.getElementById('settings-modal').classList.contains('open');
+
+    if (e.key === 'Escape' && modalOpen) {
+      document.getElementById('settings-modal').classList.remove('open');
+      showHud(); renderMediaUi();
+      return;
+    }
+    if (modalOpen) return;
+
+    if (e.key === 'ArrowRight') {
+      showHud();
+      if (settings.page < 3) setPage(settings.page + 1);
+    } else if (e.key === 'ArrowLeft') {
+      showHud();
+      if (settings.page > 0) setPage(settings.page - 1);
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      var step = e.key === 'ArrowDown' ? 1 : -1;
+      showHud();
+      if (settings.page === 0) {
+        if (e.shiftKey) setLeftStack(settings.leftIdx + step);
+        else setRightStack(settings.rightIdx + step);
+      } else if (settings.page === 1) {
+        setClockStyle(settings.clockStyle + step);
+      }
+    } else if (e.key === 'f' || e.key === 'F') {
+      toggleFullscreen();
+    } else if (e.key === 's' || e.key === 'S') {
+      clearTimeout(hudTimer);
+      document.getElementById('app').classList.remove('cursor-hidden');
+      renderSettingsModal();
+      document.getElementById('settings-modal').classList.add('open');
+      renderMediaUi();
+    } else if (e.key === ' ' || e.code === 'Space') {
+      e.preventDefault();
+      mediaToggle();
+    }
+  });
+
   var photoTimer = null;
   function restartPhotoTimer() {
     clearInterval(photoTimer);
@@ -2468,7 +2689,9 @@
   }
 
   // Boot
+  updateFullscreenBtn();
   applyThemeVars();
+  applyAspectRatio();
   setPage(settings.page);
   setLeftStack(settings.leftIdx);
   setRightStack(settings.rightIdx);
