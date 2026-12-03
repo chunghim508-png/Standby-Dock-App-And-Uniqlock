@@ -859,7 +859,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <div>
           <div style="font-size:20px; font-weight:800;">StandBy Settings</div>
-          <div style="font-size:12px; color:rgba(255,255,255,0.55);">iPhone 6s Plus / iOS Safari Edition</div>
+          <div style="font-size:12px; color:rgba(255,255,255,0.55);">iPhone 6s Plus / iOS Safari Edition · v1.5.1</div>
         </div>
         <button id="close-settings-btn" class="s-btn" style="border-radius:99px; padding:8px 18px;">Done</button>
       </div>
@@ -883,7 +883,6 @@
     document.documentElement.style.setProperty('--vh', (window.innerHeight * 0.01) + 'px');
     if (typeof applyAspectRatio === 'function') applyAspectRatio();
   }
-  updateVh();
   window.addEventListener('resize', updateVh);
   window.addEventListener('orientationchange', function() { setTimeout(updateVh, 150); });
 
@@ -1156,7 +1155,7 @@
 
   function applyAspectRatio() {
     var sf = document.getElementById('safe-frame');
-    if (!sf) return;
+    if (!sf || !ASPECT_RATIOS || !settings) return;
     var opt = ASPECT_RATIOS[settings.aspectRatioIdx] || ASPECT_RATIOS[0];
     if (!opt || !opt.ratio) {
       sf.style.width = '100%';
@@ -2521,6 +2520,7 @@
   }
 
   // Boot
+  updateVh();
   applyThemeVars();
   applyAspectRatio();
   setPage(settings.page);
