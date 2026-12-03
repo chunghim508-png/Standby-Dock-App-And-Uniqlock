@@ -198,6 +198,21 @@
     cursor: default;
   }
 
+  .di-wave-dot {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+  }
+
+  .di-wave-dot-circle {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
   .di-collapsed {
     display: flex;
     align-items: center;
@@ -391,25 +406,138 @@
 
   .flip-card {
     flex: 1;
-    height: 72%;
-    border-radius: 26px;
-    background: linear-gradient(180deg, #1C1E26 0%, #121319 50%, #181A22 100%);
-    border: 1.5px solid rgba(255, 255, 255, 0.08);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    height: 74%;
     position: relative;
-    font-size: clamp(72px, 16vh, 148px);
+    perspective: 900px;
+    -webkit-perspective: 900px;
+    font-size: clamp(72px, 16vh, 138px);
     font-weight: 900;
     letter-spacing: -4px;
     color: #F1F5F9;
   }
 
+  .flip-card-ss {
+    flex: 0.56;
+    height: 48%;
+    font-size: clamp(38px, 10vh, 76px);
+    letter-spacing: -2px;
+  }
+
+  .flip-half {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    border-radius: 26px;
+    border: 1.5px solid rgba(255, 255, 255, 0.09);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+
+  .flip-half-top {
+    -webkit-clip-path: inset(0 0 50% 0);
+    clip-path: inset(0 0 50% 0);
+    background: linear-gradient(180deg, #232631 0%, #171922 50%);
+  }
+
+  .flip-half-bot {
+    -webkit-clip-path: inset(50% 0 0 0);
+    clip-path: inset(50% 0 0 0);
+    background: linear-gradient(180deg, #14161E 50%, #1A1C26 100%);
+  }
+
+  .flip-leaf-top {
+    -webkit-transform-origin: 50% 50%;
+    transform-origin: 50% 50%;
+    z-index: 3;
+    -webkit-animation: flipTopLeaf var(--flip-dur, 400ms) ease-in forwards;
+    animation: flipTopLeaf var(--flip-dur, 400ms) ease-in forwards;
+  }
+
+  .flip-leaf-bot {
+    -webkit-transform-origin: 50% 50%;
+    transform-origin: 50% 50%;
+    z-index: 4;
+    -webkit-transform: rotateX(90deg);
+    transform: rotateX(90deg);
+    -webkit-animation: flipBotLeaf var(--flip-dur, 400ms) ease-out forwards;
+    animation: flipBotLeaf var(--flip-dur, 400ms) ease-out forwards;
+  }
+
+  @-webkit-keyframes flipTopLeaf {
+    0% { -webkit-transform: rotateX(0deg); }
+    49%, 100% { -webkit-transform: rotateX(-90deg); }
+  }
+  @keyframes flipTopLeaf {
+    0% { transform: rotateX(0deg); }
+    49%, 100% { transform: rotateX(-90deg); }
+  }
+
+  @-webkit-keyframes flipBotLeaf {
+    0%, 49% { -webkit-transform: rotateX(90deg); }
+    100% { -webkit-transform: rotateX(0deg); }
+  }
+  @keyframes flipBotLeaf {
+    0%, 49% { transform: rotateX(90deg); }
+    100% { transform: rotateX(0deg); }
+  }
+
   .flip-seam {
     position: absolute;
     left: 0; right: 0; top: 50%;
+    margin-top: -1.5px;
     height: 3px;
-    background: rgba(0, 0, 0, 0.88);
+    background: rgba(0, 0, 0, 0.90);
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  .flip-pin {
+    position: absolute;
+    top: 50%;
+    margin-top: -7px;
+    width: 5px;
+    height: 14px;
+    border-radius: 2px;
+    background: #474E5E;
+    z-index: 7;
+    pointer-events: none;
+  }
+  .flip-pin-l { left: 2px; }
+  .flip-pin-r { right: 2px; }
+
+  #media-swipe-zone {
+    position: fixed;
+    left: 22%;
+    right: 22%;
+    bottom: 0;
+    height: 28px;
+    z-index: 55;
+    cursor: pointer;
+  }
+
+  #full-media-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 88;
+    background: #000000;
+    -webkit-transform: translateY(100%);
+    transform: translateY(100%);
+    -webkit-transition: -webkit-transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: calc(env(safe-area-inset-top, 0px) + 18px) 32px calc(env(safe-area-inset-bottom, 0px) + 18px);
+    pointer-events: none;
+  }
+
+  #full-media-overlay.open {
+    -webkit-transform: translateY(0);
+    transform: translateY(0);
+    pointer-events: auto;
   }
 
   @keyframes solarBreath {
@@ -709,19 +837,19 @@
         <div class="widgets-layout">
           <div class="stack-col card-bg" id="left-stack">
             <div class="v-track" id="left-v-track">
-              <!-- L0: Analog Watch Face -->
-              <div class="v-card" style="align-items:center; justify-content:center; padding:12px;">
-                <canvas id="widget-analog-canvas" style="display:block; flex-shrink:0;"></canvas>
+              <!-- L0: Analog Watch Face (Tap to switch) -->
+              <div class="v-card" id="left-analog-card" style="align-items:center; justify-content:center; padding:12px; cursor:pointer;">
+                <canvas id="widget-analog-canvas" style="display:block; flex-shrink:0; cursor:pointer;"></canvas>
               </div>
               <!-- L1: Two-Line Big Digital Clock -->
-              <div class="v-card" id="left-digital-card">
+              <div class="v-card" id="left-digital-card" style="padding:14px 18px;">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                   <span id="wd-tz" style="color:var(--accent); font-size:12px; font-weight:800; letter-spacing:1.3px;">LOCAL TIME</span>
                   <span id="wd-ampm" style="color:rgba(255,255,255,0.7); font-size:14px; font-weight:800;"></span>
                 </div>
-                <div>
-                  <div id="wd-hh" class="tnum" style="font-size:clamp(48px, calc(var(--card-h, 300px) * 0.28), 96px); line-height:0.92; font-weight:900; letter-spacing:-3px;">12</div>
-                  <div class="tnum" style="font-size:clamp(38px, calc(var(--card-h, 300px) * 0.22), 76px); line-height:0.95; font-weight:900; letter-spacing:-2px;">
+                <div style="width:100%;">
+                  <div id="wd-hh" class="tnum" style="font-size:clamp(58px, calc(var(--card-h, 300px) * 0.36), 132px); line-height:0.88; font-weight:900; letter-spacing:-3px; white-space:nowrap;">12</div>
+                  <div class="tnum" style="font-size:clamp(44px, calc(var(--card-h, 300px) * 0.28), 104px); line-height:0.92; font-weight:900; letter-spacing:-2px; white-space:nowrap;">
                     <span id="wd-mm">00</span><span id="wd-ss" style="color:var(--accent);">:00</span>
                   </div>
                 </div>
@@ -768,36 +896,33 @@
               <span id="fc-date" style="color:var(--accent); font-size:clamp(14px, 3.6vh, 18px); font-weight:800; letter-spacing:1.5px;"></span>
               <span id="fc-weather-pill" style="background:rgba(255,255,255,0.08); padding:4px 12px; border-radius:99px; font-size:13px; font-weight:600; display:none;"></span>
             </div>
-            <div class="tnum" style="display:flex; align-items:center; font-size:clamp(92px, 38vh, 196px); font-weight:900; letter-spacing:-6px; line-height:1;">
+            <div class="tnum" style="display:flex; align-items:baseline; justify-content:center; font-size:clamp(76px, 34vh, 178px); font-weight:900; letter-spacing:-6px; line-height:1;">
               <span id="fc-hh" style="color:var(--accent);">12</span>
               <span id="fc-colon" style="color:var(--highlight); padding:0 4px;">:</span>
               <span id="fc-mm">00</span>
+              <span id="fc-ss" style="color:var(--highlight); font-size:clamp(32px, 14vh, 72px); letter-spacing:-2px; margin-left:6px;">:00</span>
             </div>
           </div>
-          <!-- C1: 3D Flip Clock -->
+          <!-- C1: Mechanical 3D Split-Flap Flip Clock -->
           <div class="v-card" style="align-items:center; justify-content:center; gap:12px;">
             <div style="width:90%; display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
               <span id="fl-date" style="color:rgba(255,255,255,0.65); letter-spacing:1.3px;"></span>
               <span id="fl-weather" style="color:var(--accent);"></span>
             </div>
-            <div style="width:90%; height:100%; display:flex; align-items:center; gap:16px;">
-              <div class="flip-card tnum">
-                <span id="fl-hh">12</span>
-                <div class="flip-seam"></div>
-                <span id="fl-ampm" style="position:absolute; right:16px; bottom:12px; font-size:15px; color:var(--accent); letter-spacing:0;">AM</span>
-              </div>
-              <div class="flip-card tnum">
-                <span id="fl-mm">00</span>
-                <div class="flip-seam"></div>
-                <span id="fl-ss" style="position:absolute; right:16px; bottom:12px; font-size:15px; color:var(--highlight); letter-spacing:0;">00</span>
-              </div>
+            <div style="width:90%; height:100%; display:flex; align-items:flex-end; padding-bottom:20px; gap:14px;">
+              <div class="flip-card tnum" id="fl-card-hh"></div>
+              <div class="flip-card tnum" id="fl-card-mm"></div>
+              <div class="flip-card flip-card-ss tnum" id="fl-card-ss"></div>
             </div>
           </div>
           <!-- C2: Solar Glow -->
           <div class="v-card" style="align-items:center; justify-content:center; position:relative;">
             <div style="position:absolute; left:50%; top:54%; width:min(70vw, 70vh); height:min(70vw, 70vh); border-radius:50%; background:radial-gradient(circle, rgba(56,189,248,0.42), rgba(37,99,235,0.20), transparent 70%); animation:solarBreath 4.5s ease-in-out infinite; pointer-events:none;"></div>
             <div id="sg-date" style="font-size:20px; font-weight:600; color:rgba(255,255,255,0.82); z-index:2;"></div>
-            <div id="sg-time" class="tnum" style="font-size:clamp(84px, 35vh, 176px); font-weight:800; letter-spacing:-5px; line-height:1.02; z-index:2;">12:00</div>
+            <div class="tnum" style="display:flex; align-items:baseline; justify-content:center; z-index:2;">
+              <span id="sg-time" style="font-size:clamp(72px, 32vh, 164px); font-weight:800; letter-spacing:-5px; line-height:1.02;">12:00</span>
+              <span id="sg-ss" style="font-size:clamp(32px, 14vh, 72px); font-weight:700; color:var(--accent); letter-spacing:-2px; margin-left:6px;">:00</span>
+            </div>
             <div id="sg-weather" style="font-size:16px; font-weight:500; color:rgba(255,255,255,0.85); z-index:2;"></div>
           </div>
           <!-- C3: Swiss Dock Analog -->
@@ -805,14 +930,15 @@
             <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
               <div id="sw-dow" style="color:var(--accent); font-size:15px; font-weight:800; letter-spacing:1.6px;"></div>
               <div id="sw-md" style="font-size:28px; font-weight:800;"></div>
-              <div id="sw-weather" style="font-size:14px; color:rgba(255,255,255,0.7); margin-top:6px;"></div>
+              <div id="sw-digital" class="tnum" style="font-size:22px; font-weight:800; color:rgba(255,255,255,0.85);">12:00:00</div>
+              <button id="sw-face-pill" style="align-self:flex-start; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.22); border-radius:99px; padding:4px 11px; font-size:11px; font-weight:700; color:var(--accent); cursor:pointer;">StandBy Studio ↻</button>
+              <div id="sw-weather" style="font-size:14px; color:rgba(255,255,255,0.7); margin-top:4px;"></div>
             </div>
-            <div id="swiss-analog-wrap" style="display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-              <canvas id="swiss-analog-canvas" style="display:block; flex-shrink:0;"></canvas>
+            <div id="swiss-analog-wrap" style="display:flex; align-items:center; justify-content:center; flex-shrink:0; cursor:pointer;">
+              <canvas id="swiss-analog-canvas" style="display:block; flex-shrink:0; cursor:pointer;"></canvas>
             </div>
             <div style="flex:1; display:flex; flex-direction:column; align-items:flex-end; gap:6px; text-align:right;">
               <div style="font-size:12px; font-weight:800; color:var(--accent); letter-spacing:1.2px;">STANDBY CLOCK</div>
-              <div id="sw-digital" class="tnum" style="font-size:28px; font-weight:900;">12:00:00</div>
               <div id="sw-sync" style="font-size:12px; color:rgba(255,255,255,0.55);">Device Clock</div>
             </div>
           </div>
@@ -883,13 +1009,19 @@
   <!-- Dimmer Veil -->
   <div id="dim-veil"></div>
 
+  <!-- Bottom Edge Swipe-Up Strip -> Full Media Page -->
+  <div id="media-swipe-zone" title="Swipe up or click for Full Media Player"></div>
+
+  <!-- 100% Opaque Full-Screen Media Overlay -->
+  <div id="full-media-overlay"></div>
+
   <!-- Settings Modal -->
   <div id="settings-modal">
     <div class="settings-sheet">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <div>
           <div style="font-size:20px; font-weight:800;">StandBy Settings</div>
-          <div style="font-size:12px; color:rgba(255,255,255,0.55);">Web Fullscreen Edition · v1.5.2</div>
+          <div style="font-size:12px; color:rgba(255,255,255,0.55);">Web Fullscreen Edition · v1.6.2</div>
         </div>
         <button id="close-settings-btn" class="s-btn" style="border-radius:99px; padding:8px 18px;">Done</button>
       </div>
@@ -937,7 +1069,8 @@
 
   var WATCH_FACES = [
     'StandBy Studio', 'Swiss Railway', 'Diver Submariner',
-    'Bauhaus Minimal', 'Pilot Flieger', 'Chronograph Speed'
+    'Bauhaus Minimal', 'Pilot Flieger', 'Chronograph Speed',
+    'Casio GMW-BZ5000D'
   ];
 
   var CLOCK_STYLES = ['Float Bold', '3D Flip', 'Solar Glow', 'Swiss Dock'];
@@ -946,14 +1079,37 @@
     { name: 'Uniqlo Red', color: '#ED1C24' },
     { name: 'Pure White', color: '#FFFFFF' },
     { name: 'Warm Paper', color: '#F3F1EC' },
-    { name: 'Ice Grey', color: '#EAF2F8' }
+    { name: 'Ice Grey', color: '#EAF2F8' },
+    { name: 'Cream Sand', color: '#F6EFE2' },
+    { name: 'Soft Blush', color: '#FCE8EC' },
+    { name: 'Mint Mist', color: '#E6F6EF' },
+    { name: 'Sky Cloud', color: '#E6F0FC' },
+    { name: 'Lavender Fog', color: '#EFEAFA' },
+    { name: 'Sunlit Peach', color: '#FFF0E0' }
   ];
 
   var UNIQ_DARK_BG = [
     { name: 'Pitch Black', color: '#000000' },
     { name: 'Charcoal', color: '#121318' },
     { name: 'Midnight Navy', color: '#081122' },
-    { name: 'Deep Forest', color: '#0C1713' }
+    { name: 'Deep Forest', color: '#0C1713' },
+    { name: 'Obsidian Plum', color: '#170D1E' },
+    { name: 'Espresso Dark', color: '#19120E' },
+    { name: 'Slate Blue', color: '#111927' },
+    { name: 'Wine Night', color: '#1F0B10' },
+    { name: 'Teal Abyss', color: '#081A1D' },
+    { name: 'Graphite', color: '#1E2028' }
+  ];
+
+  var UNIQ_HOURLY_THEMES = [
+    { name: 'UNIQLO RED', accent: '#ED1C24' },
+    { name: 'CORAL SUN', accent: '#FF5A36' },
+    { name: 'AMBER GOLD', accent: '#F59E0B' },
+    { name: 'MINT LEAF', accent: '#10B981' },
+    { name: 'CYAN TIDE', accent: '#06B6D4' },
+    { name: 'COBALT SKY', accent: '#3B82F6' },
+    { name: 'IRIS VIOLET', accent: '#8B5CF6' },
+    { name: 'ROSE MAGENTA', accent: '#EC4899' }
   ];
 
   var AMBIENT_SCENES = [
@@ -983,6 +1139,11 @@
     deskNote: "Tap to jot a desk reminder or today's goal",
     slideSec: 15,
     photoShuffle: false,
+    photoFocusX: 0,
+    photoFocusY: 0,
+    photoCrops: {},
+    mediaIndicatorStyle: 0,
+    showClockSeconds: true,
     uniqBeatSec: 5,
     uniqBgMode: 0,
     uniqLightIdx: 0,
@@ -992,6 +1153,19 @@
     uniqHourlyChime: false,
     uniqVolume: 0.5
   };
+
+  function getPhotoKey(item) {
+    if (!item) return '';
+    return item.name || item.url || '';
+  }
+
+  function getPhotoFocus(item) {
+    var key = getPhotoKey(item);
+    if (key && settings.photoCrops && settings.photoCrops[key]) {
+      return settings.photoCrops[key];
+    }
+    return [settings.photoFocusX || 0, settings.photoFocusY || 0];
+  }
 
   function loadSettings() {
     try {
@@ -1020,6 +1194,7 @@
   var synthPlaying = false;
   var diExpanded = false;
   var diTimer = null;
+  var fullMediaOpen = false;
   var hudVisible = true;
   var hudTimer = null;
   var wakeLockObj = null;
@@ -1619,7 +1794,223 @@
       ctx.stroke();
     }
 
-    if (faceIdx === 1) {
+    function fillRoundBox(x, y, w, h, rad, fillCol, strokeCol, strokeW) {
+      var rr = Math.max(0, Math.min(rad, w / 2, h / 2));
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.lineTo(x + w - rr, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+      ctx.lineTo(x + w, y + h - rr);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+      ctx.lineTo(x + rr, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+      ctx.lineTo(x, y + rr);
+      ctx.quadraticCurveTo(x, y, x + rr, y);
+      ctx.closePath();
+      if (fillCol) { ctx.fillStyle = fillCol; ctx.fill(); }
+      if (strokeCol) { ctx.lineWidth = strokeW || 1; ctx.strokeStyle = strokeCol; ctx.stroke(); }
+    }
+
+    function drawCasioMipDigit(ch, x, y, w, h, fg, bg) {
+      var s = Math.max(1.8, w * 0.25);
+      var rOut = Math.max(1.5, w * 0.22);
+      var rIn = Math.max(0.8, s * 0.26);
+      var midY = y + h * 0.50;
+      var halfS = s * 0.5;
+      function skel() {
+        fillRoundBox(x, y, w, h, rOut, fg);
+        fillRoundBox(x + s, y + s, Math.max(1, w - 2 * s), Math.max(1, midY - halfS - (y + s)), rIn, bg);
+        fillRoundBox(x + s, midY + halfS, Math.max(1, w - 2 * s), Math.max(1, y + h - s - (midY + halfS)), rIn, bg);
+      }
+      if (ch === '0') {
+        fillRoundBox(x, y, w, h, rOut, fg);
+        fillRoundBox(x + s, y + s, Math.max(1, w - 2 * s), Math.max(1, h - 2 * s), rIn, bg);
+      } else if (ch === '1') {
+        fillRoundBox(x + w - s * 1.15, y, s * 1.15, h, rOut * 0.35, fg);
+        fillRoundBox(x + w * 0.24, y, w * 0.65, s * 0.88, rOut * 0.30, fg);
+      } else if (ch === '2') {
+        skel();
+        ctx.fillStyle = bg;
+        ctx.fillRect(x - 1, y + s - 0.5, s + 2, (midY - halfS - (y + s)) + 1);
+        ctx.fillRect(x + w - s - 1, midY + halfS - 0.5, s + 2, (y + h - s - (midY + halfS)) + 1);
+      } else if (ch === '3') {
+        skel();
+        ctx.fillStyle = bg;
+        ctx.fillRect(x - 1, y + s - 0.5, s + 2, (midY - halfS - (y + s)) + 1);
+        ctx.fillRect(x - 1, midY + halfS - 0.5, s + 2, (y + h - s - (midY + halfS)) + 1);
+      } else if (ch === '4') {
+        fillRoundBox(x + w - s, y, s, h, rOut * 0.35, fg);
+        fillRoundBox(x, y, s, midY + halfS - y, rOut * 0.35, fg);
+        fillRoundBox(x, midY - halfS, w, s, rOut * 0.25, fg);
+      } else if (ch === '5') {
+        skel();
+        ctx.fillStyle = bg;
+        ctx.fillRect(x + w - s - 1, y + s - 0.5, s + 2, (midY - halfS - (y + s)) + 1);
+        ctx.fillRect(x - 1, midY + halfS - 0.5, s + 2, (y + h - s - (midY + halfS)) + 1);
+      } else if (ch === '6') {
+        skel();
+        ctx.fillStyle = bg;
+        ctx.fillRect(x + w - s - 1, y + s - 0.5, s + 2, (midY - halfS - (y + s)) + 1);
+      } else if (ch === '7') {
+        fillRoundBox(x, y, w, s, rOut * 0.40, fg);
+        fillRoundBox(x + w - s, y, s, h, rOut * 0.40, fg);
+      } else if (ch === '8') {
+        skel();
+      } else if (ch === '9') {
+        skel();
+        ctx.fillStyle = bg;
+        ctx.fillRect(x - 1, midY + halfS - 0.5, s + 2, (y + h - s - (midY + halfS)) + 1);
+      }
+    }
+
+    if (faceIdx === 6) {
+      // Casio G-SHOCK GMW-BZ5000D-1 Full-Metal MIP LCD
+      var outerW = r * 1.92, outerH = r * 1.96;
+      var ox = cx - outerW / 2, oy = cy - outerH / 2;
+      var cutX = outerW * 0.22, cutY = outerH * 0.20;
+      function octPath(x0, y0, w0, h0, cx0, cy0) {
+        ctx.beginPath();
+        ctx.moveTo(x0 + cx0, y0);
+        ctx.lineTo(x0 + w0 - cx0, y0);
+        ctx.lineTo(x0 + w0, y0 + cy0);
+        ctx.lineTo(x0 + w0, y0 + h0 - cy0);
+        ctx.lineTo(x0 + w0 - cx0, y0 + h0);
+        ctx.lineTo(x0 + cx0, y0 + h0);
+        ctx.lineTo(x0, y0 + h0 - cy0);
+        ctx.lineTo(x0, y0 + cy0);
+        ctx.closePath();
+      }
+      octPath(ox, oy, outerW, outerH, cutX, cutY);
+      var bGrad = ctx.createLinearGradient(ox, oy, ox + outerW, oy + outerH);
+      bGrad.addColorStop(0, '#D5DBE3'); bGrad.addColorStop(0.35, '#9EA6B2');
+      bGrad.addColorStop(0.65, '#E0E5EC'); bGrad.addColorStop(1, '#7B8390');
+      ctx.fillStyle = bGrad; ctx.fill();
+      ctx.save(); octPath(ox, oy, outerW, outerH, cutX, cutY); ctx.clip();
+      for (var bi0 = 0; bi0 <= 46; bi0++) {
+        var bx0 = ox + (outerW / 46) * bi0;
+        ctx.strokeStyle = bi0 % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(bx0, oy); ctx.lineTo(bx0, oy + outerH); ctx.stroke();
+      }
+      ctx.restore();
+      octPath(ox, oy, outerW, outerH, cutX, cutY);
+      ctx.lineWidth = r * 0.024; ctx.strokeStyle = '#474E59'; ctx.stroke();
+
+      var screwR = r * 0.068;
+      var sPts = [
+        [cx - outerW * 0.29, oy + outerH * 0.06],
+        [cx + outerW * 0.29, oy + outerH * 0.06],
+        [cx - outerW * 0.29, oy + outerH * 0.94],
+        [cx + outerW * 0.29, oy + outerH * 0.94]
+      ];
+      for (var si0 = 0; si0 < sPts.length; si0++) {
+        ctx.beginPath(); ctx.arc(sPts[si0][0], sPts[si0][1], screwR, 0, Math.PI * 2);
+        ctx.fillStyle = '#14161B'; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1; ctx.stroke();
+      }
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#424852'; ctx.font = '800 ' + Math.round(r * 0.095) + 'px -apple-system, sans-serif';
+      ctx.fillText('PROTECTION', cx, oy + outerH * 0.125);
+      ctx.fillStyle = '#3A404A'; ctx.font = '800 ' + Math.round(r * 0.115) + 'px -apple-system, sans-serif';
+      ctx.fillText('G-SHOCK', cx, oy + outerH * 0.88);
+
+      var innerW = outerW * 0.78, innerH = outerH * 0.67;
+      var ix = cx - innerW / 2, iy = cy - innerH / 2;
+      octPath(ix, iy, innerW, innerH, innerW * 0.14, innerH * 0.16);
+      var iGrad = ctx.createLinearGradient(0, iy, 0, iy + innerH);
+      iGrad.addColorStop(0, '#DDE2E9'); iGrad.addColorStop(1, '#C2C9D2');
+      ctx.fillStyle = iGrad; ctx.fill();
+      ctx.lineWidth = r * 0.016; ctx.strokeStyle = '#393F48'; ctx.stroke();
+
+      ctx.fillStyle = '#12161C';
+      ctx.font = '800 ' + Math.round(r * 0.066) + 'px -apple-system, sans-serif';
+      ctx.fillText('CASIO', ix + innerW * 0.25, iy + innerH * 0.062);
+      ctx.font = '700 ' + Math.round(r * 0.054) + 'px -apple-system, sans-serif';
+      ctx.fillText('TOUGH SOLAR', ix + innerW * 0.67, iy + innerH * 0.062);
+      ctx.fillText('Bluetooth', ix + innerW * 0.27, iy + innerH * 0.942);
+      ctx.fillText('MULTI BAND 6', ix + innerW * 0.67, iy + innerH * 0.942);
+
+      var brickW = innerW * 0.87, brickH = innerH * 0.78;
+      var bx = cx - brickW / 2, by = cy - brickH / 2;
+      octPath(bx, by, brickW, brickH, brickW * 0.12, brickH * 0.14);
+      ctx.fillStyle = '#565B64'; ctx.fill();
+      ctx.save(); octPath(bx, by, brickW, brickH, brickW * 0.12, brickH * 0.14); ctx.clip();
+      var bRows = 14, rowH = brickH / bRows, colW = brickW / 8;
+      ctx.strokeStyle = '#121418'; ctx.lineWidth = 1.2;
+      for (var rr0 = 0; rr0 <= bRows; rr0++) {
+        var ry0 = by + rr0 * rowH;
+        ctx.beginPath(); ctx.moveTo(bx, ry0); ctx.lineTo(bx + brickW, ry0); ctx.stroke();
+        var stag = (rr0 % 2 === 1) ? colW * 0.5 : 0;
+        for (var cc0 = 0; cc0 <= 9; cc0++) {
+          var cx0 = bx + cc0 * colW - stag;
+          ctx.beginPath(); ctx.moveTo(cx0, ry0); ctx.lineTo(cx0, ry0 + rowH); ctx.stroke();
+        }
+      }
+      ctx.restore();
+      octPath(bx, by, brickW, brickH, brickW * 0.12, brickH * 0.14);
+      ctx.lineWidth = r * 0.014; ctx.strokeStyle = '#1C2027'; ctx.stroke();
+
+      ctx.fillStyle = '#CDD4DE'; ctx.font = '700 ' + Math.round(r * 0.044) + 'px -apple-system, sans-serif';
+      ctx.fillText('SHOCK RESIST', bx + brickW * 0.25, by + brickH * 0.088);
+      ctx.fillText('WATER RESIST 20BAR', bx + brickW * 0.42, by + brickH * 0.922);
+
+      var lcdW = brickW * 0.86, lcdH = brickH * 0.67;
+      var lcdLeft = cx - lcdW / 2, lcdTop = cy - lcdH / 2;
+      var lcdBg = '#07090C', mipWhite = '#E7ECF2', mipDim = '#AAB4C2';
+      fillRoundBox(lcdLeft - 2, lcdTop - 2, lcdW + 4, lcdH + 4, r * 0.055, '#1C1F26');
+      fillRoundBox(lcdLeft, lcdTop, lcdW, lcdH, r * 0.05, lcdBg);
+
+      var secWhole = date.getSeconds();
+      var hrDisp = settings.use24h ? date.getHours() : (date.getHours() % 12 === 0 ? 12 : date.getHours() % 12);
+      var minDisp = date.getMinutes();
+      var hmText = pad2(hrDisp) + pad2(minDisp);
+      var ssText = pad2(secWhole);
+      var weekdayFull = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'][date.getDay()];
+      var localMd = (date.getMonth() + 1) + '-' + date.getDate();
+      var utcMd = (date.getUTCMonth() + 1) + '-' + date.getUTCDate();
+      var utcTm = date.getUTCHours() + ':' + pad2(date.getUTCMinutes());
+
+      ctx.fillStyle = mipWhite;
+      ctx.font = '700 ' + Math.round(lcdH * 0.12) + 'px -apple-system, sans-serif';
+      ctx.fillText(weekdayFull, lcdLeft + lcdW * 0.24, lcdTop + lcdH * 0.14);
+      ctx.font = '800 ' + Math.round(lcdH * 0.14) + 'px -apple-system, sans-serif';
+      ctx.fillText(localMd, lcdLeft + lcdW * 0.24, lcdTop + lcdH * 0.29);
+
+      var boxW = lcdW * 0.44, boxH = lcdH * 0.31;
+      var boxL = lcdLeft + lcdW * 0.51, boxT = lcdTop + lcdH * 0.055;
+      fillRoundBox(boxL, boxT, boxW, boxH, boxH * 0.18, null, 'rgba(231,236,242,0.85)', 1);
+      ctx.font = '700 ' + Math.round(lcdH * 0.11) + 'px -apple-system, sans-serif';
+      ctx.fillText('UTC ' + utcMd, boxL + boxW * 0.50, boxT + boxH * 0.34);
+      ctx.font = '800 ' + Math.round(lcdH * 0.13) + 'px -apple-system, sans-serif';
+      ctx.fillText(utcTm, boxL + boxW * 0.53, boxT + boxH * 0.72);
+
+      var amPmInd = settings.use24h ? '24' : (date.getHours() >= 12 ? 'P' : 'A');
+      ctx.fillStyle = '#DCE2EB'; ctx.font = '800 ' + Math.round(lcdH * 0.105) + 'px -apple-system, sans-serif';
+      ctx.fillText(amPmInd, lcdLeft + lcdW * 0.068, lcdTop + lcdH * 0.48);
+      ctx.fillStyle = '#D2DAE4'; ctx.font = '700 ' + Math.round(lcdH * 0.082) + 'px -apple-system, sans-serif';
+      ctx.fillText('LT ♪', lcdLeft + lcdW * 0.835, lcdTop + lcdH * 0.485);
+
+      var rowW = lcdW * 0.83, rowL = lcdLeft + lcdW * 0.115;
+      var u = rowW / 6.30, dGap = u * 0.18, cW = u * 0.34, sGap = u * 0.28, sW = u * 0.58, sdGap = u * 0.12;
+      var mH = lcdH * 0.39, mTop = lcdTop + lcdH * 0.44;
+      var sH = mH * 0.58, sTop = mTop + mH - sH;
+      var xH1 = rowL, xH2 = xH1 + u + dGap, xCol = xH2 + u, xM1 = xCol + cW, xM2 = xM1 + u + dGap;
+      var xS1 = xM2 + u + sGap, xS2 = xS1 + sW + sdGap;
+
+      drawCasioMipDigit(hmText.charAt(0), xH1, mTop, u, mH, mipWhite, lcdBg);
+      drawCasioMipDigit(hmText.charAt(1), xH2, mTop, u, mH, mipWhite, lcdBg);
+      var dotW = Math.max(1.5, cW * 0.44), dotH = Math.max(1.5, mH * 0.14), dotX = xCol + (cW - dotW) / 2;
+      fillRoundBox(dotX, mTop + mH * 0.25, dotW, dotH, dotW * 0.35, mipWhite);
+      fillRoundBox(dotX, mTop + mH * 0.61, dotW, dotH, dotW * 0.35, mipWhite);
+      drawCasioMipDigit(hmText.charAt(2), xM1, mTop, u, mH, mipWhite, lcdBg);
+      drawCasioMipDigit(hmText.charAt(3), xM2, mTop, u, mH, mipWhite, lcdBg);
+      drawCasioMipDigit(ssText.charAt(0), xS1, sTop, sW, sH, mipWhite, lcdBg);
+      drawCasioMipDigit(ssText.charAt(1), xS2, sTop, sW, sH, mipWhite, lcdBg);
+
+      ctx.fillStyle = mipDim; ctx.font = '700 ' + Math.round(lcdH * 0.082) + 'px -apple-system, sans-serif';
+      ctx.fillText('RCVD', lcdLeft + lcdW * 0.16, lcdTop + lcdH * 0.92);
+      ctx.fillText('SNZ  ALM  SIG', lcdLeft + lcdW * 0.73, lcdTop + lcdH * 0.92);
+    } else if (faceIdx === 1) {
       // Swiss Railway
       ctx.beginPath(); ctx.arc(cx, cy, r * 0.97, 0, Math.PI * 2); ctx.fillStyle = '#F8FAFC'; ctx.fill();
       ctx.lineWidth = r * 0.024; ctx.strokeStyle = '#CBD5E1'; ctx.stroke();
@@ -1902,6 +2293,7 @@
         isPlaying: synthPlaying,
         title: synthMode === 'rain' ? 'Rain Ambience' : 'Warm Brown Noise',
         artist: 'StandBy Sleep Sound',
+        appName: 'StandBy Ambient Synth',
         pos: 0,
         dur: 0
       };
@@ -1913,11 +2305,12 @@
         isPlaying: !bgAudio.paused && !bgAudio.ended,
         title: tr.title,
         artist: tr.artist || 'Local Audio',
+        appName: 'Local Audio Player',
         pos: bgAudio.currentTime || 0,
         dur: isFinite(bgAudio.duration) ? bgAudio.duration : 0
       };
     }
-    return { active: false, isPlaying: false, title: '', artist: '', pos: 0, dur: 0 };
+    return { active: false, isPlaying: false, title: '', artist: '', appName: 'StandBy Media', pos: 0, dur: 0 };
   }
 
   function mediaToggle() {
@@ -1979,15 +2372,148 @@
     return '<div class="eq-bars' + (isPlaying ? ' playing' : '') + '"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>';
   }
 
+  function playPauseSvg(isPlaying, color, size) {
+    var s = size || 20;
+    var c = color || '#000000';
+    if (isPlaying) {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" style="display:block;"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="' + c + '"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="' + c + '"/></svg>';
+    }
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" style="display:block;"><polygon points="6,4 20,12 6,20" fill="' + c + '"/></svg>';
+  }
+
+  function skipSvg(isNext, color, size) {
+    var s = size || 18;
+    var c = color || '#FFFFFF';
+    if (isNext) {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" style="display:block;"><polygon points="4,5 16,12 4,19" fill="' + c + '"/><rect x="17" y="5" width="3" height="14" rx="1" fill="' + c + '"/></svg>';
+    }
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" style="display:block;"><rect x="4" y="5" width="3" height="14" rx="1" fill="' + c + '"/><polygon points="20,5 8,12 20,19" fill="' + c + '"/></svg>';
+  }
+
+  function mixHexWithBlack(hex, amount) {
+    var clean = (hex || '#38BDF8').replace('#', '');
+    if (clean.length !== 6) return 'rgb(20,24,32)';
+    var r = Math.round(parseInt(clean.slice(0, 2), 16) * amount);
+    var g = Math.round(parseInt(clean.slice(2, 4), 16) * amount);
+    var b = Math.round(parseInt(clean.slice(4, 6), 16) * amount);
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+
+  function openFullMedia() {
+    fullMediaOpen = true;
+    var ov = document.getElementById('full-media-overlay');
+    if (ov) {
+      renderFullMediaOverlay();
+      ov.classList.add('open');
+    }
+    renderMediaUi();
+  }
+
+  function closeFullMedia() {
+    fullMediaOpen = false;
+    var ov = document.getElementById('full-media-overlay');
+    if (ov) ov.classList.remove('open');
+    renderMediaUi();
+  }
+
+  function renderFullMediaOverlay() {
+    var ov = document.getElementById('full-media-overlay');
+    if (!ov) return;
+    var p = PALETTES[settings.accentIdx] || PALETTES[0];
+    ov.style.background = 'linear-gradient(180deg, ' + mixHexWithBlack(p.primary, 0.34) + ' 0%, ' + mixHexWithBlack(p.primary, 0.11) + ' 46%, #000000 100%)';
+
+    var ms = getMediaState();
+    var topBar =
+      '<div style="display:flex;justify-content:space-between;align-items:center;width:100%;">' +
+        '<div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);border-radius:99px;padding:6px 14px;">' +
+          eqBarsHtml(ms.isPlaying) +
+          '<span style="font-size:12px;font-weight:800;letter-spacing:1px;">PLAYING ON ' + escapeHtml(ms.appName.toUpperCase()) + '</span>' +
+        '</div>' +
+        '<div style="width:46px;height:5px;border-radius:99px;background:rgba(255,255,255,0.28);"></div>' +
+        '<button id="fm-close" style="border:none;border-radius:99px;background:rgba(255,255,255,0.12);color:#fff;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;">↓ Close</button>' +
+      '</div>';
+
+    var body;
+    if (!ms.active) {
+      body =
+        '<div style="margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:480px;">' +
+          '<div style="font-size:26px;font-weight:800;">No Active Media</div>' +
+          '<div style="font-size:14px;color:rgba(255,255,255,0.65);">Pick local MP3/M4A files or start built-in ambient sleep sounds.</div>' +
+          '<div style="display:flex;gap:10px;margin-top:6px;flex-wrap:wrap;justify-content:center;">' +
+            '<button id="fm-pick" class="s-btn" style="border-radius:99px;">+ Pick Audio</button>' +
+            '<button id="fm-rain" class="s-chip">🌧 Rain</button>' +
+            '<button id="fm-brown" class="s-chip">🌊 Brown Noise</button>' +
+          '</div>' +
+        '</div>';
+    } else {
+      var seekSection = ms.dur > 0
+        ? '<div style="margin-top:4px;">' +
+            '<input id="fm-seek" type="range" min="0" max="' + ms.dur + '" value="' + ms.pos + '" style="width:100%;accent-color:var(--accent);">' +
+            '<div class="tnum" style="display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,0.6);"><span>' + fmtSec(ms.pos) + '</span><span>' + fmtSec(ms.dur) + '</span></div>' +
+          '</div>'
+        : '';
+      var nudgeLeft = ms.dur > 0 ? '<button id="fm-back15" class="s-chip" style="padding:9px 12px;">-15s</button>' : '';
+      var nudgeRight = ms.dur > 0 ? '<button id="fm-fwd15" class="s-chip" style="padding:9px 12px;">+15s</button>' : '';
+      body =
+        '<div style="margin:auto;width:92%;max-width:860px;display:flex;align-items:center;gap:34px;">' +
+          '<div class="di-art-lg" style="width:min(36vh, 195px);height:min(36vh, 195px);border-radius:26px;font-size:64px;border:1.5px solid rgba(255,255,255,0.14);">♪</div>' +
+          '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;">' +
+            '<div style="font-size:clamp(22px, 5vh, 30px);font-weight:800;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(ms.title) + '</div>' +
+            '<div style="font-size:16px;color:rgba(255,255,255,0.68);">' + escapeHtml(ms.artist) + '</div>' +
+            seekSection +
+            '<div style="display:flex;align-items:center;justify-content:center;gap:18px;margin-top:6px;">' +
+              nudgeLeft +
+              '<button id="fm-prev" style="width:52px;height:52px;border-radius:50%;border:none;background:rgba(255,255,255,0.10);display:flex;align-items:center;justify-content:center;cursor:pointer;">' + skipSvg(false, '#FFFFFF', 22) + '</button>' +
+              '<button id="fm-play" style="width:64px;height:64px;border-radius:50%;border:none;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;">' + playPauseSvg(ms.isPlaying, '#000000', 26) + '</button>' +
+              '<button id="fm-next" style="width:52px;height:52px;border-radius:50%;border:none;background:rgba(255,255,255,0.10);display:flex;align-items:center;justify-content:center;cursor:pointer;">' + skipSvg(true, '#FFFFFF', 22) + '</button>' +
+              nudgeRight +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    ov.innerHTML =
+      topBar +
+      body +
+      '<div style="text-align:center;font-size:11px;color:rgba(255,255,255,0.38);">Swipe down anywhere or tap Close to return to StandBy</div>';
+
+    document.getElementById('fm-close').addEventListener('click', function(e) { e.stopPropagation(); closeFullMedia(); });
+    var fmPick = document.getElementById('fm-pick');
+    if (fmPick) fmPick.addEventListener('click', function(e) { e.stopPropagation(); document.getElementById('audio-input').click(); });
+    var fmRain = document.getElementById('fm-rain');
+    if (fmRain) fmRain.addEventListener('click', function(e) { e.stopPropagation(); startSleepNoise('rain'); renderMediaUi(); renderFullMediaOverlay(); });
+    var fmBrown = document.getElementById('fm-brown');
+    if (fmBrown) fmBrown.addEventListener('click', function(e) { e.stopPropagation(); startSleepNoise('brown'); renderMediaUi(); renderFullMediaOverlay(); });
+    var fmPrev = document.getElementById('fm-prev');
+    if (fmPrev) fmPrev.addEventListener('click', function(e) { e.stopPropagation(); mediaPrev(); renderFullMediaOverlay(); });
+    var fmPlay = document.getElementById('fm-play');
+    if (fmPlay) fmPlay.addEventListener('click', function(e) { e.stopPropagation(); mediaToggle(); renderFullMediaOverlay(); });
+    var fmNext = document.getElementById('fm-next');
+    if (fmNext) fmNext.addEventListener('click', function(e) { e.stopPropagation(); mediaNext(); renderFullMediaOverlay(); });
+    var fmSk = document.getElementById('fm-seek');
+    if (fmSk) fmSk.addEventListener('input', function(e) { e.stopPropagation(); bgAudio.currentTime = parseFloat(this.value); });
+    var fmB15 = document.getElementById('fm-back15');
+    if (fmB15) fmB15.addEventListener('click', function(e) { e.stopPropagation(); bgAudio.currentTime = Math.max(0, (bgAudio.currentTime || 0) - 15); renderFullMediaOverlay(); });
+    var fmF15 = document.getElementById('fm-fwd15');
+    if (fmF15) fmF15.addEventListener('click', function(e) { e.stopPropagation(); bgAudio.currentTime = Math.min(ms.dur, (bgAudio.currentTime || 0) + 15); renderFullMediaOverlay(); });
+  }
+
   function renderMediaUi() {
     var ms = getMediaState();
-    // 1. Dynamic Island
+    // 1. Wave Dot / Dynamic Island / Off
     var wrap = document.getElementById('dynamic-island-wrap');
     var di = document.getElementById('dynamic-island');
-    if (!ms.active || document.getElementById('settings-modal').classList.contains('open')) {
+    var indStyle = settings.mediaIndicatorStyle || 0;
+    if (!ms.active || indStyle === 2 || fullMediaOpen || document.getElementById('settings-modal').classList.contains('open')) {
       wrap.style.display = 'none';
+    } else if (indStyle === 0) {
+      wrap.style.display = 'block';
+      di.className = '';
+      di.style.borderColor = 'var(--accent)';
+      di.innerHTML = '<div class="di-wave-dot"><div class="di-wave-dot-circle"></div>' + eqBarsHtml(ms.isPlaying) + '</div>';
     } else {
       wrap.style.display = 'block';
+      di.style.borderColor = 'rgba(255,255,255,0.18)';
       di.className = diExpanded ? 'expanded' : '';
       if (!diExpanded) {
         di.innerHTML = '<div class="di-collapsed"><div class="di-art-sm">♪</div><div class="di-title-sm">' + escapeHtml(ms.title) + '</div>' + eqBarsHtml(ms.isPlaying) + '</div>';
@@ -2003,15 +2529,17 @@
               '<div style="flex:1;min-width:0;"><div style="font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(ms.title) + '</div>' +
               '<div style="font-size:12px;color:rgba(255,255,255,0.62);">' + escapeHtml(ms.artist) + '</div></div>' +
               eqBarsHtml(ms.isPlaying) +
+              '<button id="di-full" style="border:none;border-radius:99px;background:rgba(56,189,248,0.18);color:var(--accent);padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;">Full ↗</button>' +
               '<button id="di-close" style="width:26px;height:26px;border-radius:50%;border:none;background:rgba(255,255,255,0.12);color:#fff;font-weight:800;cursor:pointer;">⌃</button>' +
             '</div>' +
             seekHtml +
             '<div style="display:flex;justify-content:center;align-items:center;gap:18px;">' +
-              '<button id="di-prev" style="width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,0.1);color:#fff;font-size:16px;cursor:pointer;">⏮</button>' +
-              '<button id="di-play" style="width:44px;height:44px;border-radius:50%;border:none;background:#fff;color:#000;font-size:16px;font-weight:900;cursor:pointer;">' + (ms.isPlaying ? '❚❚' : '▶') + '</button>' +
-              '<button id="di-next" style="width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,0.1);color:#fff;font-size:16px;cursor:pointer;">⏭</button>' +
+              '<button id="di-prev" style="width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;cursor:pointer;">' + skipSvg(false, '#FFFFFF', 17) + '</button>' +
+              '<button id="di-play" style="width:44px;height:44px;border-radius:50%;border:none;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;">' + playPauseSvg(ms.isPlaying, '#000000', 19) + '</button>' +
+              '<button id="di-next" style="width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;cursor:pointer;">' + skipSvg(true, '#FFFFFF', 17) + '</button>' +
             '</div>' +
           '</div>';
+        document.getElementById('di-full').addEventListener('click', function(e) { e.stopPropagation(); diExpanded = false; openFullMedia(); });
         document.getElementById('di-close').addEventListener('click', function(e) { e.stopPropagation(); diExpanded = false; renderMediaUi(); });
         document.getElementById('di-prev').addEventListener('click', function(e) { e.stopPropagation(); resetDiTimer(); mediaPrev(); });
         document.getElementById('di-play').addEventListener('click', function(e) { e.stopPropagation(); resetDiTimer(); mediaToggle(); });
@@ -2036,7 +2564,7 @@
           '<div style="font-size:13px;color:rgba(255,255,255,0.65);">' + escapeHtml(ms.artist) + '</div></div>' +
         '</div>' + seekW
       : '<div><div style="font-size:19px;font-weight:800;">Audio & Sleep Sound</div>' +
-        '<div style="font-size:12px;color:rgba(255,255,255,0.6);margin-top:4px;">Pick MP3/M4A files or play built-in Rain / Brown Noise for the Dynamic Island.</div>' +
+        '<div style="font-size:12px;color:rgba(255,255,255,0.6);margin-top:4px;">Pick MP3/M4A files or play built-in Rain / Brown Noise for the Wave Dot & Media Page.</div>' +
         '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">' +
           '<button id="mc-pick" class="s-btn" style="border-radius:99px;">+ Pick Audio</button>' +
           '<button id="mc-rain" class="s-chip">🌧 Rain</button>' +
@@ -2050,9 +2578,9 @@
       '</div>' +
       bodyHtml +
       '<div style="display:flex;justify-content:center;align-items:center;gap:18px;">' +
-        '<button id="mc-prev" style="width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,0.1);color:#fff;font-size:17px;cursor:pointer;">⏮</button>' +
-        '<button id="mc-play" style="width:48px;height:48px;border-radius:50%;border:none;background:#fff;color:#000;font-size:18px;font-weight:900;cursor:pointer;">' + (ms.isPlaying ? '❚❚' : '▶') + '</button>' +
-        '<button id="mc-next" style="width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,0.1);color:#fff;font-size:17px;cursor:pointer;">⏭</button>' +
+        '<button id="mc-prev" style="width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;cursor:pointer;">' + skipSvg(false, '#FFFFFF', 18) + '</button>' +
+        '<button id="mc-play" style="width:48px;height:48px;border-radius:50%;border:none;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;">' + playPauseSvg(ms.isPlaying, '#000000', 21) + '</button>' +
+        '<button id="mc-next" style="width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;cursor:pointer;">' + skipSvg(true, '#FFFFFF', 18) + '</button>' +
       '</div>';
 
     var pickBtn = document.getElementById('mc-pick') || document.getElementById('mc-pick-sm');
@@ -2066,6 +2594,8 @@
     document.getElementById('mc-next').addEventListener('click', function(e) { e.stopPropagation(); mediaNext(); });
     var msk = document.getElementById('mc-seek');
     if (msk) msk.addEventListener('input', function(e) { e.stopPropagation(); bgAudio.currentTime = parseFloat(this.value); });
+
+    if (fullMediaOpen) renderFullMediaOverlay();
   }
 
   function resetDiTimer() {
@@ -2075,6 +2605,10 @@
 
   document.getElementById('dynamic-island').addEventListener('click', function(e) {
     e.stopPropagation();
+    if ((settings.mediaIndicatorStyle || 0) === 0) {
+      openFullMedia();
+      return;
+    }
     if (!diExpanded) {
       diExpanded = true;
       resetDiTimer();
@@ -2118,10 +2652,13 @@
     var prevEl = document.getElementById('photo-' + prevId);
     if (photos.length > 0) {
       var item = photos[idx % photos.length];
+      var pf = getPhotoFocus(item);
       nextEl.style.backgroundImage = 'url("' + item.url + '")';
+      nextEl.style.backgroundPosition = ((pf[0] + 1) * 50) + '% ' + ((pf[1] + 1) * 50) + '%';
       document.getElementById('pf-sub').textContent = 'Photo ' + ((idx % photos.length) + 1) + ' of ' + photos.length;
     } else {
       nextEl.style.backgroundImage = AMBIENT_SCENES[idx % AMBIENT_SCENES.length];
+      nextEl.style.backgroundPosition = '50% 50%';
       document.getElementById('pf-sub').textContent = 'Ambient Gallery · Tap + Add Photos';
     }
     nextEl.style.opacity = '1';
@@ -2159,26 +2696,29 @@
     });
   }
 
-  // UniClock Renderer (HH:MM:SS on every slide, Light/Dark sleep colors, Photos on All Slides)
+  // UniClock Renderer (8 Templates, 8 Hourly Themes, HH:MM:SS, 10+10 Colors, Per-Photo Crop)
   var lastUniqBeat = -1;
   function updateUniqClock(d) {
     var beatMs = Math.max(3, Math.min(15, settings.uniqBeatSec)) * 1000;
     var beat = Math.floor(d.getTime() / beatMs);
     var hour24 = d.getHours();
+    var hourlyTheme = UNIQ_HOURLY_THEMES[hour24 % UNIQ_HOURLY_THEMES.length];
     var useDark = settings.uniqBgMode === 1 ? false : (settings.uniqBgMode === 2 ? true : (hour24 >= 22 || hour24 < 6));
     var bgObj = useDark ? (UNIQ_DARK_BG[settings.uniqDarkIdx] || UNIQ_DARK_BG[0]) : (UNIQ_LIGHT_BG[settings.uniqLightIdx] || UNIQ_LIGHT_BG[0]);
     var bgColor = bgObj.color;
     var isRedBg = !useDark && bgColor === '#ED1C24';
 
     var hasBackdrop = settings.uniqPhotoBackdrop && uniqMedia.length > 0;
-    var scenes = useDark ? ['clock', 'date', 'weather', 'tiles'] : ['clock', 'date', 'weather', 'tiles'];
+    var scenes = ['clock', 'date', 'weather', 'tiles', 'poster', 'matrix', 'world', 'daybar'];
     var sceneType = (hasBackdrop || !uniqMedia.length)
       ? scenes[beat % scenes.length]
       : (beat % 2 === 0 ? scenes[Math.floor(beat / 2) % scenes.length] : 'media');
 
     var hr = settings.use24h ? pad2(hour24) : pad2(hour24 % 12 === 0 ? 12 : hour24 % 12);
-    var mm = pad2(d.getMinutes());
-    var ss = pad2(d.getSeconds());
+    var minInt = d.getMinutes();
+    var mm = pad2(minInt);
+    var sec = d.getSeconds();
+    var ss = pad2(sec);
     var hhmmss = hr + ':' + mm + ':' + ss;
 
     var stage = document.getElementById('uniq-stage');
@@ -2201,22 +2741,26 @@
         slideEl.style.transform = 'translate(0,0)';
       }, 20);
 
-      // Update backdrop or media clip on beat change
+      // Update backdrop or media clip on beat change (with per-photo crop)
       if (hasBackdrop && uniqMedia.length) {
         var mItem = uniqMedia[beat % uniqMedia.length];
+        var mf = getPhotoFocus(mItem);
+        var objPos = ((mf[0] + 1) * 50) + '% ' + ((mf[1] + 1) * 50) + '%';
         mediaBgEl.style.display = 'block';
         scrimEl.style.display = 'block';
         scrimEl.style.background = useDark ? 'rgba(0,0,0,0.68)' : 'rgba(0,0,0,0.45)';
         mediaBgEl.innerHTML = mItem.kind === 'video'
           ? '<video src="' + mItem.url + '" autoplay loop muted playsinline></video>'
-          : '<img src="' + mItem.url + '" alt="">';
+          : '<img src="' + mItem.url + '" style="object-position:' + objPos + ';" alt="">';
       } else if (sceneType === 'media' && uniqMedia.length) {
         var mItem2 = uniqMedia[Math.floor(beat / 2) % uniqMedia.length];
+        var mf2 = getPhotoFocus(mItem2);
+        var objPos2 = ((mf2[0] + 1) * 50) + '% ' + ((mf2[1] + 1) * 50) + '%';
         mediaBgEl.style.display = 'block';
         scrimEl.style.display = 'none';
         mediaBgEl.innerHTML = mItem2.kind === 'video'
           ? '<video src="' + mItem2.url + '" autoplay loop muted playsinline></video>'
-          : '<img src="' + mItem2.url + '" alt="">';
+          : '<img src="' + mItem2.url + '" style="object-position:' + objPos2 + ';" alt="">';
       } else {
         mediaBgEl.style.display = 'none';
         scrimEl.style.display = 'none';
@@ -2225,32 +2769,34 @@
     }
 
     var ink = (hasBackdrop || useDark || isRedBg) ? '#FFFFFF' : '#000000';
-    var accent = (isRedBg && !hasBackdrop) ? 'rgba(255,255,255,0.75)' : '#ED1C24';
+    var tAcc = hourlyTheme.accent;
+    var ssAcc = (isRedBg && !hasBackdrop) ? 'rgba(255,255,255,0.78)' : tAcc;
     var gridLine = (hasBackdrop || useDark || isRedBg) ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)';
     var gridBg = 'background-image:linear-gradient(' + gridLine + ' 1px, transparent 1px), linear-gradient(90deg, ' + gridLine + ' 1px, transparent 1px); background-size:8.33% 16.66%;';
 
     if (sceneType === 'clock') {
       slideEl.innerHTML =
         '<div style="width:100%;height:100%;padding:28px 36px;display:flex;flex-direction:column;justify-content:center;' + gridBg + '">' +
-          '<div style="font-size:13px;font-weight:800;letter-spacing:3px;color:' + (hasBackdrop ? 'rgba(255,255,255,0.85)' : (useDark ? 'rgba(255,255,255,0.55)' : ink)) + ';">' + settings.city.toUpperCase() + ' · LOCAL TIME</div>' +
+          '<div style="font-size:13px;font-weight:800;letter-spacing:3px;color:' + (hasBackdrop ? 'rgba(255,255,255,0.85)' : (useDark ? 'rgba(255,255,255,0.55)' : ink)) + ';">' + settings.city.toUpperCase() + ' · ' + hourlyTheme.name + '</div>' +
           '<div class="tnum" style="font-size:clamp(54px,24vh,128px);font-weight:900;letter-spacing:-4px;line-height:1.05;white-space:nowrap;">' +
-            '<span style="color:' + ink + ';">' + hr + ':' + mm + '</span><span style="color:' + accent + ';">:' + ss + '</span>' +
+            '<span style="color:' + ink + ';">' + hr + ':' + mm + '</span><span style="color:' + ssAcc + ';">:' + ss + '</span>' +
           '</div>' +
         '</div>';
     } else if (sceneType === 'date') {
+      var ruleCol = (isRedBg && !hasBackdrop) ? '#fff' : tAcc;
       slideEl.innerHTML =
         '<div style="width:100%;height:100%;padding:28px 44px;display:flex;align-items:center;gap:36px;position:relative;' + gridBg + '">' +
           '<div class="tnum" style="position:absolute;top:22px;right:34px;font-size:30px;font-weight:900;color:' + ink + ';">' + hhmmss + '</div>' +
           '<div class="tnum" style="font-size:clamp(92px,38vh,186px);font-weight:900;letter-spacing:-6px;color:' + ink + ';">' + d.getDate() + '</div>' +
           '<div style="flex:1;">' +
-            '<div style="font-size:clamp(22px,6vh,34px);font-weight:900;letter-spacing:3px;color:' + (isRedBg && !hasBackdrop ? '#fff' : '#ED1C24') + ';">' + WEEKDAYS[d.getDay()].toUpperCase() + '</div>' +
+            '<div style="font-size:clamp(22px,6vh,34px);font-weight:900;letter-spacing:3px;color:' + ruleCol + ';">' + WEEKDAYS[d.getDay()].toUpperCase() + '</div>' +
             '<div style="font-size:clamp(18px,5vh,26px);font-weight:800;letter-spacing:2px;color:' + ink + ';margin-top:4px;">' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() + '</div>' +
-            '<div style="width:72%;height:4px;background:' + (isRedBg && !hasBackdrop ? '#fff' : '#ED1C24') + ';margin-top:16px;"></div>' +
+            '<div style="width:72%;height:4px;background:' + ruleCol + ';margin-top:16px;"></div>' +
           '</div>' +
         '</div>';
     } else if (sceneType === 'weather') {
       var a = hasBackdrop ? 0.72 : 1;
-      var t1 = useDark ? 'rgba(18,19,24,' + a + ')' : 'rgba(237,28,36,' + a + ')';
+      var t1 = useDark ? 'rgba(18,19,24,' + a + ')' : tAcc;
       var t2 = useDark ? 'rgba(20,22,30,' + a + ')' : 'rgba(255,255,255,' + a + ')';
       var t2Ink = useDark ? '#fff' : '#000';
       var t3 = useDark ? 'rgba(14,16,22,' + a + ')' : 'rgba(0,0,0,' + a + ')';
@@ -2258,9 +2804,9 @@
       var t4Ink = useDark ? '#fff' : '#000';
       slideEl.innerHTML =
         '<div style="width:100%;height:100%;padding:4px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;">' +
-          '<div style="background:' + t1 + ';padding:22px;display:flex;align-items:center;"><span class="tnum" style="font-size:clamp(54px,20vh,104px);font-weight:900;color:#fff;">' + (weather ? fmtTemp(weather.tempC) : '—') + '</span></div>' +
+          '<div style="background:' + t1 + ';opacity:' + a + ';padding:22px;display:flex;align-items:center;"><span class="tnum" style="font-size:clamp(54px,20vh,104px);font-weight:900;color:#fff;">' + (weather ? fmtTemp(weather.tempC) : '—') + '</span></div>' +
           '<div style="background:' + t2 + ';padding:18px;position:relative;display:flex;align-items:center;gap:14px;">' +
-            '<span class="tnum" style="position:absolute;top:14px;right:14px;background:' + (useDark ? '#261216' : '#ED1C24') + ';color:#fff;padding:4px 10px;font-size:18px;font-weight:900;">' + hhmmss + '</span>' +
+            '<span class="tnum" style="position:absolute;top:14px;right:14px;background:' + tAcc + ';color:#fff;padding:4px 10px;font-size:18px;font-weight:900;">' + hhmmss + '</span>' +
             (weather ? '<div style="width:54px;height:54px;border-radius:12px;background:#14151A;display:flex;align-items:center;justify-content:center;">' + weatherSvg(weather.code, weather.isDay, 38) + '</div><span style="font-size:20px;font-weight:900;color:' + t2Ink + ';">' + weatherLabel(weather.code, weather.isDay).toUpperCase() + '</span>' : '<span style="color:' + t2Ink + ';font-size:32px;font-weight:900;">—</span>') +
           '</div>' +
           '<div style="background:' + t3 + ';padding:22px;display:flex;align-items:center;"><span class="tnum" style="font-size:26px;font-weight:800;color:#fff;">' + (weather ? ('H ' + fmtTemp(weather.maxC) + '  /  L ' + fmtTemp(weather.minC)) : '—') + '</span></div>' +
@@ -2275,23 +2821,133 @@
       var tHtml = '<div style="width:100%;height:100%;padding:0 22px;display:flex;align-items:center;gap:6px;">';
       for (var ti = 0; ti < 6; ti++) {
         if (ti === 2 || ti === 4) tHtml += '<span style="font-size:clamp(34px,12vh,64px);font-weight:900;color:' + cCol + ';padding:0 2px;">:</span>';
-        var tileBg = useDark ? (ti % 2 === 0 ? 'rgba(26,28,35,0.88)' : 'rgba(43,18,22,0.88)') : ((isRedBg && !hasBackdrop) ? (ti % 2 === 0 ? '#000' : '#fff') : (ti % 2 === 0 ? 'rgba(237,28,36,0.86)' : 'rgba(0,0,0,0.86)'));
+        var tileBg = useDark ? (ti % 2 === 0 ? 'rgba(26,28,35,0.88)' : tAcc) : ((isRedBg && !hasBackdrop) ? (ti % 2 === 0 ? '#000' : '#fff') : (ti % 2 === 0 ? tAcc : 'rgba(0,0,0,0.88)'));
         var tileInk = (isRedBg && !hasBackdrop && ti % 2 !== 0) ? '#000' : '#fff';
         tHtml += '<div class="tnum" style="flex:1;aspect-ratio:0.82/1;background:' + tileBg + ';color:' + tileInk + ';display:flex;align-items:center;justify-content:center;font-size:clamp(36px,16vh,80px);font-weight:900;">' + digits[ti] + '</div>';
       }
       tHtml += '</div>';
       slideEl.innerHTML = tHtml;
+    } else if (sceneType === 'poster') {
+      var rightBg = hasBackdrop ? 'rgba(0,0,0,0.45)' : (useDark ? '#0E1016' : (isRedBg ? '#FFFFFF' : bgColor));
+      var rightInk = (hasBackdrop || useDark) ? '#FFFFFF' : '#000000';
+      var pDate = WEEKDAYS_SHORT[d.getDay()].toUpperCase() + ', ' + MONTHS_SHORT[d.getMonth()].toUpperCase() + ' ' + d.getDate();
+      slideEl.innerHTML =
+        '<div style="width:100%;height:100%;display:flex;">' +
+          '<div style="flex:0.44;height:100%;background:' + tAcc + ';padding:26px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;">' +
+            '<div style="font-size:12px;font-weight:800;letter-spacing:1.5px;opacity:0.85;">' + pad2(hour24) + 'H • ' + hourlyTheme.name + '</div>' +
+            '<div class="tnum" style="font-size:clamp(80px,34vh,148px);font-weight:900;letter-spacing:-6px;line-height:0.9;">' + hr + '</div>' +
+            '<div style="font-size:14px;font-weight:800;letter-spacing:2px;opacity:0.82;">' + pDate + '</div>' +
+          '</div>' +
+          '<div style="flex:0.56;height:100%;background:' + rightBg + ';padding:30px;display:flex;align-items:center;">' +
+            '<div class="tnum" style="display:flex;align-items:baseline;">' +
+              '<span style="font-size:clamp(68px,30vh,128px);font-weight:900;letter-spacing:-4px;color:' + rightInk + ';">:' + mm + '</span>' +
+              '<span style="font-size:clamp(34px,16vh,66px);font-weight:900;color:' + tAcc + ';margin-left:6px;">:' + ss + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    } else if (sceneType === 'matrix') {
+      var cells = '';
+      for (var ci = 0; ci < 60; ci++) {
+        var cStyle = ci === sec ? ('background:' + tAcc + ';opacity:0.86;') : (ci < sec ? ('background:' + tAcc + ';opacity:0.24;') : ('background:' + ink + ';opacity:0.06;'));
+        cells += '<div style="' + cStyle + '"></div>';
+      }
+      var cardBg = (hasBackdrop || useDark || isRedBg) ? 'rgba(0,0,0,0.72)' : 'rgba(255,255,255,0.88)';
+      var cardInk = (hasBackdrop || useDark || isRedBg) ? '#FFFFFF' : '#000000';
+      slideEl.innerHTML =
+        '<div style="width:100%;height:100%;position:relative;display:flex;align-items:center;justify-content:center;">' +
+          '<div style="position:absolute;top:18px;left:18px;right:18px;bottom:18px;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(6,1fr);gap:6px;">' + cells + '</div>' +
+          '<div style="position:relative;z-index:2;background:' + cardBg + ';border:2px solid ' + tAcc + ';padding:20px 34px;text-align:center;">' +
+            '<div style="font-size:12px;font-weight:800;letter-spacing:2.4px;color:' + tAcc + ';">' + settings.city.toUpperCase() + ' • ' + hourlyTheme.name + '</div>' +
+            '<div class="tnum" style="font-size:clamp(54px,22vh,94px);font-weight:900;letter-spacing:-3px;color:' + cardInk + ';margin-top:4px;white-space:nowrap;">' + hhmmss + '</div>' +
+          '</div>' +
+        '</div>';
+    } else if (sceneType === 'world') {
+      var wRule = (isRedBg && !hasBackdrop) ? '#FFFFFF' : tAcc;
+      var dayPct = Math.floor(((hour24 * 60 + minInt) * 100) / 1440);
+      slideEl.innerHTML =
+        '<div style="width:100%;height:100%;padding:28px 38px;display:flex;flex-direction:column;justify-content:space-between;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<span style="font-size:13px;font-weight:800;letter-spacing:2.2px;color:' + ink + ';opacity:0.72;">STANDBY WORLD // ' + settings.city.toUpperCase() + '</span>' +
+            '<span style="background:' + ((isRedBg && !hasBackdrop) ? '#000' : tAcc) + ';color:#fff;padding:4px 10px;font-size:12px;font-weight:800;">DAY ' + dayPct + '%</span>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:18px;">' +
+            '<div style="width:10px;height:clamp(60px,24vh,112px);background:' + wRule + ';flex-shrink:0;"></div>' +
+            '<div class="tnum" style="font-size:clamp(56px,24vh,112px);font-weight:900;letter-spacing:-4px;color:' + ink + ';white-space:nowrap;">' + hhmmss + '</div>' +
+          '</div>' +
+          '<div>' +
+            '<div style="width:100%;height:6px;background:' + ink + ';opacity:0.16;position:relative;"><div style="position:absolute;left:0;top:0;bottom:0;width:' + (((sec + 1) / 60) * 100) + '%;background:' + wRule + ';opacity:1;"></div></div>' +
+            '<div style="font-size:11px;font-weight:700;letter-spacing:1.6px;color:' + ink + ';opacity:0.6;margin-top:6px;">SECOND TICK ' + ss + ' / 60</div>' +
+          '</div>' +
+        '</div>';
+    } else if (sceneType === 'daybar') {
+      var sideBg = useDark ? 'rgba(20,22,30,' + (hasBackdrop ? 0.78 : 1) + ')' : 'rgba(255,255,255,' + (hasBackdrop ? 0.78 : 1) + ')';
+      var sideInk = (hasBackdrop || useDark) ? '#FFFFFF' : '#000000';
+      slideEl.innerHTML =
+        '<div style="width:100%;height:100%;padding:4px;display:flex;gap:4px;background:' + (hasBackdrop ? 'transparent' : '#000') + ';">' +
+          '<div style="flex:1;background:' + sideBg + ';padding:20px;display:flex;flex-direction:column;justify-content:space-between;">' +
+            '<div style="font-size:12px;font-weight:900;letter-spacing:1.8px;color:' + tAcc + ';">' + hourlyTheme.name + '</div>' +
+            '<div><div class="tnum" style="font-size:clamp(34px,14vh,54px);font-weight:900;color:' + sideInk + ';">' + (weather ? fmtTemp(weather.tempC) : '—') + '</div>' +
+            '<div style="font-size:12px;font-weight:800;color:' + sideInk + ';opacity:0.65;">' + (weather ? weatherLabel(weather.code, weather.isDay).toUpperCase() : 'STANDBY CLOCK') + '</div></div>' +
+          '</div>' +
+          '<div style="flex:1.1;display:flex;flex-direction:column;gap:4px;">' +
+            '<div class="tnum" style="flex:1;background:' + tAcc + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:clamp(34px,15vh,66px);font-weight:900;">' + hr + '</div>' +
+            '<div class="tnum" style="flex:1;background:' + (useDark ? '#1F222C' : '#000') + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:clamp(34px,15vh,66px);font-weight:900;">' + mm + '</div>' +
+            '<div class="tnum" style="flex:1;background:' + (useDark ? '#282C38' : '#F2F2F2') + ';color:' + (useDark ? tAcc : '#000') + ';display:flex;align-items:center;justify-content:center;font-size:clamp(34px,15vh,66px);font-weight:900;">' + ss + '</div>' +
+          '</div>' +
+          '<div style="flex:1;background:' + sideBg + ';padding:20px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;">' +
+            '<div style="font-size:13px;font-weight:800;letter-spacing:1.5px;color:' + sideInk + ';opacity:0.72;">' + WEEKDAYS[d.getDay()].toUpperCase() + '</div>' +
+            '<div class="tnum" style="font-size:clamp(54px,24vh,94px);font-weight:900;letter-spacing:-4px;color:' + sideInk + ';">' + pad2(d.getDate()) + '</div>' +
+          '</div>' +
+        '</div>';
     } else {
       // Media slide
-      slideEl.innerHTML = '<div style="position:relative;width:100%;height:100%;"><div class="tnum" style="position:absolute;right:24px;bottom:24px;background:' + (useDark ? 'rgba(20,22,30,0.82)' : '#ED1C24') + ';color:#fff;padding:10px 18px;font-size:30px;font-weight:900;">' + hhmmss + '</div></div>';
+      slideEl.innerHTML = '<div style="position:relative;width:100%;height:100%;"><div class="tnum" style="position:absolute;right:24px;bottom:24px;background:' + (useDark ? 'rgba(20,22,30,0.82)' : tAcc) + ';color:#fff;padding:10px 18px;font-size:30px;font-weight:900;">' + hhmmss + '</div></div>';
     }
 
     var modeLabel = settings.uniqBgMode === 1 ? 'Light' : (settings.uniqBgMode === 2 ? 'Dark' : 'Auto');
     document.getElementById('uniq-mode-btn').textContent = 'Mode: ' + modeLabel;
     var bBtn = document.getElementById('uniq-backdrop-btn');
     bBtn.textContent = settings.uniqPhotoBackdrop ? 'Photos: All Slides' : 'Photos: Alternate';
-    bBtn.style.background = settings.uniqPhotoBackdrop ? '#ED1C24' : 'rgba(22,24,34,0.82)';
+    bBtn.style.background = settings.uniqPhotoBackdrop ? tAcc : 'rgba(22,24,34,0.82)';
     document.getElementById('uniq-clips-btn').textContent = '+ Clips (' + uniqMedia.length + ')';
+  }
+
+  // Mechanical 3D Split-Flap FlipCard Animator
+  var flipState = {};
+  function triggerFlipCard(elId, val, badge, durMs) {
+    var el = document.getElementById(elId);
+    if (!el) return;
+    var prev = flipState[elId];
+    var badgeHtml = badge ? '<span style="position:absolute;right:14px;bottom:10px;font-size:14px;color:var(--accent);letter-spacing:0;font-weight:800;">' + badge + '</span>' : '';
+    if (!prev || prev.val === val) {
+      flipState[elId] = { val: val, badge: badge || '' };
+      if (!prev || prev.badge !== (badge || '')) {
+        el.innerHTML =
+          '<div class="flip-half flip-half-top"><span>' + val + '</span></div>' +
+          '<div class="flip-half flip-half-bot"><span>' + val + '</span>' + badgeHtml + '</div>' +
+          '<div class="flip-seam"></div><div class="flip-pin flip-pin-l"></div><div class="flip-pin flip-pin-r"></div>';
+      }
+      return;
+    }
+    var oldVal = prev.val;
+    flipState[elId] = { val: val, badge: badge || '' };
+    var dur = (durMs || 420) + 'ms';
+    el.innerHTML =
+      '<div class="flip-half flip-half-top"><span>' + val + '</span></div>' +
+      '<div class="flip-half flip-half-bot"><span>' + oldVal + '</span>' + badgeHtml + '</div>' +
+      '<div class="flip-half flip-half-top flip-leaf-top" style="--flip-dur:' + dur + ';"><span>' + oldVal + '</span></div>' +
+      '<div class="flip-half flip-half-bot flip-leaf-bot" style="--flip-dur:' + dur + ';"><span>' + val + '</span>' + badgeHtml + '</div>' +
+      '<div class="flip-seam"></div><div class="flip-pin flip-pin-l"></div><div class="flip-pin flip-pin-r"></div>';
+  }
+
+  function cycleWatchFace() {
+    settings.watchFaceIdx = (settings.watchFaceIdx + 1) % WATCH_FACES.length;
+    saveSettings();
+    var pill = document.getElementById('sw-face-pill');
+    if (pill) pill.textContent = (WATCH_FACES[settings.watchFaceIdx] || WATCH_FACES[0]) + ' ↻';
+    var d = new Date(nowMs());
+    drawAnalogWatch(document.getElementById('widget-analog-canvas'), d, settings.watchFaceIdx);
+    drawAnalogWatch(document.getElementById('swiss-analog-canvas'), d, settings.watchFaceIdx);
   }
 
   // Main Clock Loop (20fps for smooth sweeping hands)
@@ -2314,9 +2970,11 @@
     if (sec !== lastSec) {
       lastSec = sec;
       var hrDisp = settings.use24h ? pad2(hr24) : pad2(hr24 % 12 === 0 ? 12 : hr24 % 12);
+      var hrUnpadded = settings.use24h ? pad2(hr24) : String(hr24 % 12 === 0 ? 12 : hr24 % 12);
       var mmDisp = pad2(min);
       var ssDisp = pad2(sec);
       var amPm = hr24 >= 12 ? 'PM' : 'AM';
+      var showSs = settings.showClockSeconds !== false;
 
       // Widgets left digital
       document.getElementById('wd-ampm').textContent = settings.use24h ? '' : amPm;
@@ -2326,17 +2984,30 @@
       document.getElementById('wd-sec-txt').textContent = ssDisp + 's';
       document.getElementById('wd-sec-bar').style.width = (((sec + 1) / 60) * 100) + '%';
 
-      // Fullscreen clocks
-      document.getElementById('fc-hh').textContent = settings.use24h ? pad2(hr24) : String(hr24 % 12 === 0 ? 12 : hr24 % 12);
+      // Fullscreen clocks (+ visible SS toggle & 3D split-flap cards)
+      document.getElementById('fc-hh').textContent = hrUnpadded;
       document.getElementById('fc-mm').textContent = mmDisp;
       document.getElementById('fc-colon').style.opacity = (sec % 2 === 0) ? '1' : '0.35';
-      document.getElementById('fl-hh').textContent = hrDisp;
-      document.getElementById('fl-mm').textContent = mmDisp;
-      document.getElementById('fl-ss').textContent = ssDisp;
-      document.getElementById('fl-ampm').textContent = settings.use24h ? '' : amPm;
-      document.getElementById('sg-time').textContent = (settings.use24h ? pad2(hr24) : (hr24 % 12 === 0 ? 12 : hr24 % 12)) + ':' + mmDisp;
-      document.getElementById('sw-digital').textContent = hrDisp + ':' + mmDisp + ':' + ssDisp;
-      document.getElementById('pf-time').textContent = (settings.use24h ? pad2(hr24) : (hr24 % 12 === 0 ? 12 : hr24 % 12)) + ':' + mmDisp;
+      var fcSs = document.getElementById('fc-ss');
+      if (fcSs) { fcSs.style.display = showSs ? 'inline' : 'none'; fcSs.textContent = ':' + ssDisp; }
+
+      triggerFlipCard('fl-card-hh', hrDisp, settings.use24h ? '' : amPm, 460);
+      triggerFlipCard('fl-card-mm', mmDisp, '', 420);
+      var flSsCard = document.getElementById('fl-card-ss');
+      if (flSsCard) {
+        flSsCard.style.display = showSs ? 'block' : 'none';
+        if (showSs) triggerFlipCard('fl-card-ss', ssDisp, 'SEC', 300);
+      }
+
+      document.getElementById('sg-time').textContent = hrUnpadded + ':' + mmDisp;
+      var sgSs = document.getElementById('sg-ss');
+      if (sgSs) { sgSs.style.display = showSs ? 'inline' : 'none'; sgSs.textContent = ':' + ssDisp; }
+
+      document.getElementById('sw-digital').textContent = hrUnpadded + ':' + mmDisp + (showSs ? (':' + ssDisp) : '') + (settings.use24h ? '' : (' ' + amPm));
+      var swPill = document.getElementById('sw-face-pill');
+      if (swPill) swPill.textContent = (WATCH_FACES[settings.watchFaceIdx] || WATCH_FACES[0]) + ' ↻';
+
+      document.getElementById('pf-time').textContent = hrUnpadded + ':' + mmDisp;
 
       // Pomodoro tick
       if (timerRunning && timerRemainingSec > 0) {
@@ -2384,6 +3055,20 @@
   }
 
   // Settings Modal UI
+  var cropSampleIdx = 0;
+  function getAllCropSamples() {
+    var combined = [], seen = {};
+    var all = photos.concat(uniqMedia.filter(function(m) { return m && m.kind !== 'video'; }));
+    for (var i = 0; i < all.length; i++) {
+      var k = getPhotoKey(all[i]);
+      if (k && !seen[k]) {
+        seen[k] = true;
+        combined.push(all[i]);
+      }
+    }
+    return combined;
+  }
+
   function renderSettingsModal() {
     var body = document.getElementById('settings-body');
     var paletteSwatches = PALETTES.map(function(p, i) {
@@ -2396,10 +3081,65 @@
       return '<button class="s-chip' + (settings.aspectRatioIdx === i ? ' active' : '') + '" data-aratio="' + i + '">' + ar.label + '</button>';
     }).join('');
     var uniqLightSwatches = UNIQ_LIGHT_BG.map(function(o, i) {
-      return '<div class="swatch' + (settings.uniqLightIdx === i ? ' active' : '') + '" data-ulight="' + i + '" style="background:' + o.color + ';"></div>';
+      return '<div class="swatch' + (settings.uniqLightIdx === i ? ' active' : '') + '" data-ulight="' + i + '" title="' + o.name + '" style="background:' + o.color + ';"></div>';
     }).join('');
     var uniqDarkSwatches = UNIQ_DARK_BG.map(function(o, i) {
-      return '<div class="swatch' + (settings.uniqDarkIdx === i ? ' active' : '') + '" data-udark="' + i + '" style="background:' + o.color + ';"></div>';
+      return '<div class="swatch' + (settings.uniqDarkIdx === i ? ' active' : '') + '" data-udark="' + i + '" title="' + o.name + '" style="background:' + o.color + ';"></div>';
+    }).join('');
+
+    var samples = getAllCropSamples();
+    if (cropSampleIdx >= samples.length) cropSampleIdx = Math.max(0, samples.length - 1);
+    var curSample = samples.length ? samples[cropSampleIdx] : null;
+    var curSampleKey = getPhotoKey(curSample);
+    var curFocus = getPhotoFocus(curSample);
+    var curFx = curFocus[0], curFy = curFocus[1];
+    var curPosStr = ((curFx + 1) * 50) + '% ' + ((curFy + 1) * 50) + '%';
+
+    var thumbStripHtml = samples.length > 1 ? '<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;">' + samples.map(function(sm, idx) {
+      var sk = getPhotoKey(sm);
+      var sf = getPhotoFocus(sm);
+      var hasCust = !!(settings.photoCrops && settings.photoCrops[sk]);
+      var borderCol = idx === cropSampleIdx ? 'var(--accent)' : 'rgba(255,255,255,0.18)';
+      return '<div data-csample="' + idx + '" style="position:relative;width:58px;height:38px;border-radius:8px;overflow:hidden;border:2px solid ' + borderCol + ';flex-shrink:0;cursor:pointer;background:#0A0C12;">' +
+        '<img src="' + sm.url + '" style="width:100%;height:100%;object-fit:cover;object-position:' + ((sf[0] + 1) * 50) + '% ' + ((sf[1] + 1) * 50) + '%;" alt="">' +
+        (hasCust ? '<span style="position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--accent);"></span>' : '') +
+      '</div>';
+    }).join('') + '</div>' : '';
+
+    var cropPresets = [
+      { l: 'Top', x: 0, y: -1 }, { l: 'Center', x: 0, y: 0 },
+      { l: 'Bottom', x: 0, y: 1 }, { l: 'Left', x: -1, y: 0 }, { l: 'Right', x: 1, y: 0 }
+    ];
+    var cropPresetsHtml = cropPresets.map(function(cp) {
+      var act = Math.abs(curFx - cp.x) < 0.08 && Math.abs(curFy - cp.y) < 0.08;
+      return '<button class="s-chip' + (act ? ' active' : '') + '" data-cpreset="' + cp.x + ',' + cp.y + '" style="flex:1;padding:5px 6px;font-size:11px;">' + cp.l + '</button>';
+    }).join('');
+
+    var cropCardHtml =
+      '<div class="s-card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+          '<span style="font-size:13px;font-weight:700;">Photo Crop / Focus (Per Photo)</span>' +
+          (samples.length ? '<div style="display:flex;align-items:center;gap:6px;">' +
+            (samples.length > 1 ? '<button id="s-crop-prev" class="s-chip" style="padding:2px 8px;">◀</button>' : '') +
+            '<span style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.8);">' + (cropSampleIdx + 1) + '/' + samples.length + '</span>' +
+            (samples.length > 1 ? '<button id="s-crop-next" class="s-chip" style="padding:2px 8px;">▶</button>' : '') +
+          '</div>' : '') +
+        '</div>' +
+        thumbStripHtml +
+        '<div style="position:relative;width:100%;aspect-ratio:20/9;border-radius:10px;overflow:hidden;background:#0A0C12;border:1px solid rgba(255,255,255,0.14);display:flex;align-items:center;justify-content:center;">' +
+          (curSample ? '<img id="s-crop-preview" src="' + curSample.url + '" style="width:100%;height:100%;object-fit:cover;object-position:' + curPosStr + ';" alt="">' : '<span style="font-size:11px;color:rgba(255,255,255,0.45);">Pick Photos or UniClock clips to crop each individually</span>') +
+          '<span id="s-crop-badge" style="position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,0.68);color:rgba(255,255,255,0.88);padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;">X ' + Math.round(curFx * 100) + '% • Y ' + Math.round(curFy * 100) + '%</span>' +
+        '</div>' +
+        '<div style="display:flex;gap:6px;">' + cropPresetsHtml + '</div>' +
+        '<div style="font-size:11px;color:rgba(255,255,255,0.72);">Vertical Position (Top ↔ Bottom)</div>' +
+        '<input id="s-crop-y" type="range" min="-1" max="1" step="0.02" value="' + curFy + '" style="width:100%;accent-color:var(--accent);">' +
+        '<div style="font-size:11px;color:rgba(255,255,255,0.72);">Horizontal Position (Left ↔ Right)</div>' +
+        '<input id="s-crop-x" type="range" min="-1" max="1" step="0.02" value="' + curFx + '" style="width:100%;accent-color:var(--accent);">' +
+        (curSample ? '<div style="display:flex;justify-content:space-between;"><button id="s-crop-reset" class="s-chip" style="font-size:11px;padding:5px 10px;">Reset This Photo</button><button id="s-crop-all" class="s-chip" style="font-size:11px;padding:5px 10px;color:var(--accent);">Apply Crop to All</button></div>' : '') +
+      '</div>';
+
+    var mediaIndChips = ['Wave Dot', 'Dynamic Island', 'Off'].map(function(lbl, idx) {
+      return '<button class="s-chip' + ((settings.mediaIndicatorStyle || 0) === idx ? ' active' : '') + '" data-mind="' + idx + '" style="flex:1;">' + lbl + '</button>';
     }).join('');
 
     function toggleRow(id, title, sub, val) {
@@ -2414,6 +3154,7 @@
           '<input id="s-br" type="range" min="0.05" max="1" step="0.01" value="' + settings.brightness + '" style="width:100%;accent-color:var(--accent);">' +
         '</div>' +
         toggleRow('use24h', '24-Hour Time Format', 'Switch between 12h and 24h', settings.use24h) +
+        toggleRow('showClockSeconds', 'Show Seconds (SS) on Clocks', 'Display live flipping/ticking seconds on Clocks subpages', settings.showClockSeconds !== false) +
         toggleRow('useCelsius', 'Celsius (°C)', 'Turn off for Fahrenheit (°F)', settings.useCelsius) +
         toggleRow('showCardBg', 'Widget Card Surfaces', 'Dark squircle cards in Widgets view', settings.showCardBg) +
         toggleRow('pixelShift', 'Pixel-Shift Protection', 'Subtle shift each minute', settings.pixelShift) +
@@ -2427,6 +3168,12 @@
         '<div class="s-card" style="font-size:11px;color:rgba(255,255,255,0.68);line-height:1.45;">For fullscreen StandBy: tap Safari Share → <strong>Add to Home Screen</strong>. On iOS 15, set <em>Settings → Display &amp; Brightness → Auto-Lock → Never</em> while docked.</div>' +
       '</div>' +
       '<div class="settings-col">' +
+        '<div class="s-label">MEDIA & WAVE DOT</div>' +
+        '<div class="s-card">' +
+          '<div style="font-size:12px;color:rgba(255,255,255,0.72);">Top Media Indicator</div>' +
+          '<div style="display:flex;gap:6px;">' + mediaIndChips + '</div>' +
+          '<div style="font-size:11px;color:rgba(255,255,255,0.52);">Tap the Wave Dot or swipe up from the bottom edge to open the full Now Playing page.</div>' +
+        '</div>' +
         '<div class="s-label">NETWORK TIME SYNC (URL)</div>' +
         '<div class="s-card">' +
           '<div class="chip-grid">' +
@@ -2449,15 +3196,18 @@
           '<div class="chip-grid">' + [10, 15, 30, 60].map(function(s) { return '<button class="s-chip' + (settings.slideSec === s ? ' active' : '') + '" data-ssec="' + s + '">' + s + 's</button>'; }).join('') + '</div>' +
         '</div>' +
         toggleRow('photoShuffle', 'Randomize Photo Order', 'Shuffle gallery without back-to-back repeats', settings.photoShuffle) +
+        cropCardHtml +
         '<div class="s-label">UNICLOCK (UNIQLO-STYLE GRID)</div>' +
         '<div class="s-card">' +
           '<div style="font-size:12px;color:rgba(255,255,255,0.7);">Beat speed:</div>' +
           '<div class="chip-grid">' + [3, 5, 8, 10].map(function(s) { return '<button class="s-chip' + (settings.uniqBeatSec === s ? ' active' : '') + '" data-ubeat="' + s + '">' + s + 's</button>'; }).join('') + '</div>' +
           '<div style="font-size:12px;color:rgba(255,255,255,0.7);">Background Mode:</div>' +
           '<div class="chip-grid">' + ['Auto', 'Light', 'Dark (Sleep)'].map(function(lbl, i) { return '<button class="s-chip' + (settings.uniqBgMode === i ? ' active' : '') + '" data-umode="' + i + '">' + lbl + '</button>'; }).join('') + '</div>' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;">Light Color</span><div style="display:flex;gap:8px;">' + uniqLightSwatches + '</div></div>' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;">Dark Sleep Color</span><div style="display:flex;gap:8px;">' + uniqDarkSwatches + '</div></div>' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:13px;">' + uniqMedia.length + ' clips/photos</span><div style="display:flex;gap:6px;">' + (uniqMedia.length ? '<button id="s-uq-clr" class="s-chip">Clear</button>' : '') + '<button id="s-uq-pick" class="s-btn">Pick Clips</button></div></div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;">Light Color</span><span style="font-size:11px;color:var(--accent);font-weight:700;">' + (UNIQ_LIGHT_BG[settings.uniqLightIdx] ? UNIQ_LIGHT_BG[settings.uniqLightIdx].name : '') + '</span></div>' +
+          '<div style="display:grid;grid-template-columns:repeat(5,28px);gap:8px;">' + uniqLightSwatches + '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;"><span style="font-size:12px;">Dark Sleep Color</span><span style="font-size:11px;color:var(--accent);font-weight:700;">' + (UNIQ_DARK_BG[settings.uniqDarkIdx] ? UNIQ_DARK_BG[settings.uniqDarkIdx].name : '') + '</span></div>' +
+          '<div style="display:grid;grid-template-columns:repeat(5,28px);gap:8px;">' + uniqDarkSwatches + '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;"><span style="font-size:13px;">' + uniqMedia.length + ' clips/photos</span><div style="display:flex;gap:6px;">' + (uniqMedia.length ? '<button id="s-uq-clr" class="s-chip">Clear</button>' : '') + '<button id="s-uq-pick" class="s-btn">Pick Clips</button></div></div>' +
         '</div>' +
         toggleRow('uniqTickSound', 'Beat Ticks', 'Play subtle tick on beat transitions', settings.uniqTickSound) +
         toggleRow('uniqHourlyChime', 'Hourly Chime', 'Play soft chime at top of each hour', settings.uniqHourlyChime) +
@@ -2476,13 +3226,53 @@
       saveSettings();
     });
 
+    function saveFocusForCurrent(fx, fy) {
+      if (!settings.photoCrops) settings.photoCrops = {};
+      if (curSampleKey) settings.photoCrops[curSampleKey] = [fx, fy];
+      else { settings.photoFocusX = fx; settings.photoFocusY = fy; }
+      saveSettings();
+      showPhotoLayer(currentPhotoIdx);
+      lastUniqBeat = -1; updateUniqClock(new Date(nowMs()));
+    }
+
+    var syEl = document.getElementById('s-crop-y');
+    var sxEl = document.getElementById('s-crop-x');
+    function onSliderCrop() {
+      var fx = parseFloat(sxEl.value), fy = parseFloat(syEl.value);
+      saveFocusForCurrent(fx, fy);
+      var prevImg = document.getElementById('s-crop-preview');
+      if (prevImg) prevImg.style.objectPosition = ((fx + 1) * 50) + '% ' + ((fy + 1) * 50) + '%';
+      var bdg = document.getElementById('s-crop-badge');
+      if (bdg) bdg.textContent = 'X ' + Math.round(fx * 100) + '% • Y ' + Math.round(fy * 100) + '%';
+    }
+    if (syEl) syEl.addEventListener('input', onSliderCrop);
+    if (sxEl) sxEl.addEventListener('input', onSliderCrop);
+
+    var cpPrev = document.getElementById('s-crop-prev');
+    if (cpPrev) cpPrev.addEventListener('click', function() { cropSampleIdx = (cropSampleIdx - 1 + samples.length) % samples.length; renderSettingsModal(); });
+    var cpNext = document.getElementById('s-crop-next');
+    if (cpNext) cpNext.addEventListener('click', function() { cropSampleIdx = (cropSampleIdx + 1) % samples.length; renderSettingsModal(); });
+    var cpReset = document.getElementById('s-crop-reset');
+    if (cpReset) cpReset.addEventListener('click', function() {
+      if (curSampleKey && settings.photoCrops) delete settings.photoCrops[curSampleKey];
+      saveSettings(); showPhotoLayer(currentPhotoIdx); lastUniqBeat = -1; updateUniqClock(new Date(nowMs())); renderSettingsModal();
+    });
+    var cpAll = document.getElementById('s-crop-all');
+    if (cpAll) cpAll.addEventListener('click', function() {
+      var fx = parseFloat(sxEl.value), fy = parseFloat(syEl.value);
+      settings.photoFocusX = fx; settings.photoFocusY = fy;
+      if (!settings.photoCrops) settings.photoCrops = {};
+      samples.forEach(function(sm) { var k = getPhotoKey(sm); if (k) settings.photoCrops[k] = [fx, fy]; });
+      saveSettings(); showPhotoLayer(currentPhotoIdx); lastUniqBeat = -1; updateUniqClock(new Date(nowMs())); renderSettingsModal();
+    });
+
     var toggles = body.querySelectorAll('[data-toggle]');
     for (var i = 0; i < toggles.length; i++) {
       toggles[i].addEventListener('click', function() {
         var key = this.getAttribute('data-toggle');
         settings[key] = !settings[key];
         saveSettings(); applyThemeVars();
-        if (key === 'use24h') { lastSec = -1; }
+        if (key === 'use24h' || key === 'showClockSeconds') { lastSec = -1; }
         if (key === 'useCelsius') { renderWeatherWidgets(); }
         renderSettingsModal();
       });
@@ -2494,14 +3284,21 @@
         list[i].addEventListener('click', function() { fn(this.getAttribute(attr)); });
       }
     }
+    bindChips('data-csample', function(v) { cropSampleIdx = parseInt(v, 10); renderSettingsModal(); });
+    bindChips('data-cpreset', function(v) {
+      var parts = v.split(',');
+      saveFocusForCurrent(parseFloat(parts[0]), parseFloat(parts[1]));
+      renderSettingsModal();
+    });
+    bindChips('data-mind', function(v) { settings.mediaIndicatorStyle = parseInt(v, 10); saveSettings(); renderMediaUi(); renderSettingsModal(); });
     bindChips('data-accent', function(v) { settings.accentIdx = parseInt(v, 10); saveSettings(); applyThemeVars(); renderSettingsModal(); });
     bindChips('data-wface', function(v) { settings.watchFaceIdx = parseInt(v, 10); saveSettings(); renderSettingsModal(); });
     bindChips('data-aratio', function(v) { settings.aspectRatioIdx = parseInt(v, 10); saveSettings(); applyAspectRatio(); renderSettingsModal(); });
     bindChips('data-ssec', function(v) { settings.slideSec = parseInt(v, 10); saveSettings(); restartPhotoTimer(); renderSettingsModal(); });
-    bindChips('data-ubeat', function(v) { settings.uniqBeatSec = parseInt(v, 10); saveSettings(); updateUniqClock(new Date(nowMs())); renderSettingsModal(); });
-    bindChips('data-umode', function(v) { settings.uniqBgMode = parseInt(v, 10); saveSettings(); updateUniqClock(new Date(nowMs())); renderSettingsModal(); });
-    bindChips('data-ulight', function(v) { settings.uniqLightIdx = parseInt(v, 10); saveSettings(); updateUniqClock(new Date(nowMs())); renderSettingsModal(); });
-    bindChips('data-udark', function(v) { settings.uniqDarkIdx = parseInt(v, 10); saveSettings(); updateUniqClock(new Date(nowMs())); renderSettingsModal(); });
+    bindChips('data-ubeat', function(v) { settings.uniqBeatSec = parseInt(v, 10); saveSettings(); lastUniqBeat = -1; updateUniqClock(new Date(nowMs())); renderSettingsModal(); });
+    bindChips('data-umode', function(v) { settings.uniqBgMode = parseInt(v, 10); saveSettings(); lastUniqBeat = -1; updateUniqClock(new Date(nowMs())); renderSettingsModal(); });
+    bindChips('data-ulight', function(v) { settings.uniqLightIdx = parseInt(v, 10); saveSettings(); lastUniqBeat = -1; updateUniqClock(new Date(nowMs())); renderSettingsModal(); });
+    bindChips('data-udark', function(v) { settings.uniqDarkIdx = parseInt(v, 10); saveSettings(); lastUniqBeat = -1; updateUniqClock(new Date(nowMs())); renderSettingsModal(); });
     bindChips('data-tpreset', function(u) {
       settings.timeSyncUrl = u; saveSettings();
       document.getElementById('s-turl').value = u;
@@ -2586,12 +3383,12 @@
     uniqMedia = [];
     Promise.all(files.map(function(f) {
       if (f.type && f.type.indexOf('video/') === 0) {
-        return Promise.resolve({ url: URL.createObjectURL(f), kind: 'video' });
+        return Promise.resolve({ url: URL.createObjectURL(f), kind: 'video', name: f.name });
       }
       if (f.type === 'image/gif') {
-        return Promise.resolve({ url: URL.createObjectURL(f), kind: 'image' });
+        return Promise.resolve({ url: URL.createObjectURL(f), kind: 'image', name: f.name });
       }
-      return downscaleImageFile(f, 1600).then(function(url) { return { url: url, kind: 'image' }; });
+      return downscaleImageFile(f, 1600).then(function(url) { return { url: url, kind: 'image', name: f.name }; });
     })).then(function(list) {
       uniqMedia = list; lastUniqBeat = -1; updateUniqClock(new Date(nowMs()));
       if (document.getElementById('settings-modal').classList.contains('open')) renderSettingsModal();
@@ -2666,9 +3463,45 @@
   });
 
   document.getElementById('app').addEventListener('click', function() {
-    if (document.getElementById('settings-modal').classList.contains('open')) return;
+    if (fullMediaOpen || document.getElementById('settings-modal').classList.contains('open')) return;
     if (hudVisible) hideHud(); else showHud();
   });
+
+  // Tap-to-Switch Watch Face on Widget Clock + Swiss Dock Dial & Face Pill
+  var leftAnalogCard = document.getElementById('left-analog-card');
+  if (leftAnalogCard) leftAnalogCard.addEventListener('click', function(e) { e.stopPropagation(); showHud(); cycleWatchFace(); });
+  var swissWrap = document.getElementById('swiss-analog-wrap');
+  if (swissWrap) swissWrap.addEventListener('click', function(e) { e.stopPropagation(); showHud(); cycleWatchFace(); });
+  var swFacePill = document.getElementById('sw-face-pill');
+  if (swFacePill) swFacePill.addEventListener('click', function(e) { e.stopPropagation(); showHud(); cycleWatchFace(); });
+
+  // Bottom-Edge Swipe-Up Zone & Swipe-Down to Close Full Media Overlay
+  var mSwipeZone = document.getElementById('media-swipe-zone');
+  var mSwipeStartY = 0;
+  if (mSwipeZone) {
+    mSwipeZone.addEventListener('click', function(e) { e.stopPropagation(); openFullMedia(); });
+    mSwipeZone.addEventListener('touchstart', function(e) {
+      if (e.touches.length === 1) mSwipeStartY = e.touches[0].clientY;
+    }, { passive: true });
+    mSwipeZone.addEventListener('touchend', function(e) {
+      if (e.changedTouches && e.changedTouches.length && (e.changedTouches[0].clientY - mSwipeStartY) < -18) {
+        openFullMedia();
+      }
+    }, { passive: true });
+  }
+  var fmOverlay = document.getElementById('full-media-overlay');
+  var fmTouchY = 0;
+  if (fmOverlay) {
+    fmOverlay.addEventListener('click', function(e) { e.stopPropagation(); });
+    fmOverlay.addEventListener('touchstart', function(e) {
+      if (e.touches.length === 1) fmTouchY = e.touches[0].clientY;
+    }, { passive: true });
+    fmOverlay.addEventListener('touchend', function(e) {
+      if (e.changedTouches && e.changedTouches.length && (e.changedTouches[0].clientY - fmTouchY) > 36) {
+        closeFullMedia();
+      }
+    }, { passive: true });
+  }
 
   // Desktop & Browser Ergonomics (Mouse Move, Double-Click, Wheel, Keyboard Shortcuts)
   document.addEventListener('mousemove', function(e) {
@@ -2706,6 +3539,10 @@
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     var modalOpen = document.getElementById('settings-modal').classList.contains('open');
 
+    if (e.key === 'Escape' && fullMediaOpen) {
+      closeFullMedia();
+      return;
+    }
     if (e.key === 'Escape' && modalOpen) {
       document.getElementById('settings-modal').classList.remove('open');
       showHud(); renderMediaUi();
