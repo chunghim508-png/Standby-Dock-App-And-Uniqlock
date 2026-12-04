@@ -10,4 +10,5 @@ Live web portal & APK distribution directory for **StandBy — Smart Charging Do
 - **[`StandBy-RedmiNote9Pro.apk`](./StandBy-RedmiNote9Pro.apk)** — Signed `v1.8.1` release APK (`versionCode 16`, Android 7.0+ / Samsung One UI / Xiaomi MIUI / Huawei HarmonyOS MatePad, zero GMS required).
 
 For complete feature documentation, setup instructions, and source build steps, see the repository root [`README.md`](../README.md).
+
 An app made by Gemini 4 (Neon & Carbon)
