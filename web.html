@@ -7,7 +7,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="StandBy">
 <meta name="theme-color" content="#000000">
-<title>StandBy</title>
+<title>StandBy v1.9.1F · Web Viewer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@600;800&family=M+PLUS+Rounded+1c:wght@700;900&family=Noto+Sans+TC:wght@700;900&family=Orbitron:wght@700;900&family=Oswald:wght@700&family=Playfair+Display:wght@700;900&family=Space+Grotesk:wght@700&family=Syne:wght@700;800&display=swap">
+<link rel="stylesheet" href="./standby-v191f.css">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23090A0F'/%3E%3Crect x='26' y='34' width='128' height='112' rx='22' fill='%23181A24' stroke='%232F3346' stroke-width='4'/%3E%3Ccircle cx='66' cy='90' r='26' fill='%230D0E14' stroke='%23FFFFFF' stroke-width='4.5'/%3E%3Cpath d='M66 90V72M66 90h14' stroke='%23FFFFFF' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='66' cy='90' r='4.5' fill='%23FF9500'/%3E%3Crect x='104' y='62' width='38' height='12' rx='4' fill='%23ED1C24'/%3E%3Crect x='104' y='74' width='38' height='44' rx='4' fill='%23252838'/%3E%3Crect x='110' y='82' width='10' height='10' rx='2' fill='%2338BDF8'/%3E%3Crect x='126' y='82' width='10' height='10' rx='2' fill='%2338BDF8'/%3E%3Crect x='110' y='98' width='10' height='10' rx='2' fill='%2338BDF8'/%3E%3Crect x='126' y='98' width='10' height='10' rx='2' fill='%23FF9500'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -831,7 +833,7 @@
 <body>
 <div id="app">
   <div id="safe-frame">
-    <div id="h-track">
+    <div id="h-track" class="pages-5">
       <!-- PAGE 0: WIDGETS -->
       <section class="h-page" id="page-widgets">
         <div class="widgets-layout">
@@ -863,6 +865,8 @@
                   </div>
                 </div>
               </div>
+              <!-- L2: Live Global Stocks (1s Refresh) -->
+              <div class="v-card" id="stocks-widget-card"></div>
             </div>
             <div class="stack-dots left" id="left-dots"></div>
           </div>
@@ -879,8 +883,12 @@
               <div class="v-card" id="forecast-card"></div>
               <!-- R4: Today Progress & Sticky Note -->
               <div class="v-card" id="note-card"></div>
-              <!-- R5: Focus Timer -->
+              <!-- R5: Focus & Tomato Timer -->
               <div class="v-card" id="timer-card"></div>
+              <!-- R6: Quote of the Day -->
+              <div class="v-card" id="quote-card"></div>
+              <!-- R7: Meme of the Day -->
+              <div class="v-card" id="meme-card"></div>
             </div>
             <div class="stack-dots right" id="right-dots"></div>
           </div>
@@ -915,17 +923,22 @@
               <div class="flip-card flip-card-ss tnum" id="fl-card-ss"></div>
             </div>
           </div>
-          <!-- C2: Solar Glow -->
-          <div class="v-card" style="align-items:center; justify-content:center; position:relative;">
-            <div style="position:absolute; left:50%; top:54%; width:min(70vw, 70vh); height:min(70vw, 70vh); border-radius:50%; background:radial-gradient(circle, rgba(56,189,248,0.42), rgba(37,99,235,0.20), transparent 70%); animation:solarBreath 4.5s ease-in-out infinite; pointer-events:none;"></div>
-            <div id="sg-date" style="font-size:20px; font-weight:600; color:rgba(255,255,255,0.82); z-index:2;"></div>
-            <div class="tnum" style="display:flex; align-items:baseline; justify-content:center; z-index:2;">
-              <span id="sg-time" style="font-size:clamp(72px, 32vh, 164px); font-weight:800; letter-spacing:-5px; line-height:1.02;">12:00</span>
-              <span id="sg-ss" style="font-size:clamp(32px, 14vh, 72px); font-weight:700; color:var(--accent); letter-spacing:-2px; margin-left:6px;">:00</span>
+          <!-- C2: Solar World Map (Live Solar Terminator) -->
+          <div class="v-card solar-map-wrap" style="padding:0;">
+            <canvas id="solar-map-canvas"></canvas>
+            <div class="solar-map-hud">
+              <div>
+                <div id="sm-city" style="font-size:11px;font-weight:800;letter-spacing:1.4px;color:var(--accent);">SOLAR TERMINATOR</div>
+                <div id="sm-time" class="tnum clock-font" style="font-size:clamp(32px,7vh,54px);font-weight:900;">12:00:00</div>
+              </div>
             </div>
-            <div id="sg-weather" style="font-size:16px; font-weight:500; color:rgba(255,255,255,0.85); z-index:2;"></div>
           </div>
-          <!-- C3: Swiss Dock Analog -->
+          <!-- C3: World Cities (8 Famous Cities) -->
+          <div class="v-card world-cities-wrap">
+            <div style="color:var(--accent);font-size:12px;font-weight:800;letter-spacing:1.4px;">WORLD CLOCKS · 8 FAMOUS CITIES</div>
+            <div class="world-cities-grid" id="wc-grid"></div>
+          </div>
+          <!-- C4: Swiss Dock Analog -->
           <div class="v-card" style="flex-direction:row; align-items:center; justify-content:space-between; padding:18px 34px; gap:18px;">
             <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
               <div id="sw-dow" style="color:var(--accent); font-size:15px; font-weight:800; letter-spacing:1.6px;"></div>
@@ -942,11 +955,67 @@
               <div id="sw-sync" style="font-size:12px; color:rgba(255,255,255,0.55);">Device Clock</div>
             </div>
           </div>
+          <!-- C5: Nixie Tube -->
+          <div class="v-card nixie-wrap">
+            <div class="nixie-row">
+              <div class="nixie-tube"><span class="nixie-ghost">8</span><span class="nixie-glow tnum" id="nx-h0">1</span></div>
+              <div class="nixie-tube"><span class="nixie-ghost">8</span><span class="nixie-glow tnum" id="nx-h1">2</span></div>
+              <div style="display:flex;flex-direction:column;gap:14px;"><div class="nixie-dot"></div><div class="nixie-dot"></div></div>
+              <div class="nixie-tube"><span class="nixie-ghost">8</span><span class="nixie-glow tnum" id="nx-m0">0</span></div>
+              <div class="nixie-tube"><span class="nixie-ghost">8</span><span class="nixie-glow tnum" id="nx-m1">0</span></div>
+              <div id="nx-sec-group" style="display:flex;align-items:center;gap:8px;margin-left:6px;">
+                <div class="nixie-tube sec"><span class="nixie-ghost">8</span><span class="nixie-glow tnum" id="nx-s0">0</span></div>
+                <div class="nixie-tube sec"><span class="nixie-ghost">8</span><span class="nixie-glow tnum" id="nx-s1">0</span></div>
+              </div>
+            </div>
+          </div>
+          <!-- C6: Neon Tube -->
+          <div class="v-card neon-wrap">
+            <div class="neon-readout tnum" id="ne-time">12:00:00</div>
+            <div id="ne-sub" style="font-size:14px;font-weight:800;letter-spacing:2px;color:var(--accent);">HONG KONG</div>
+          </div>
+          <!-- C7: Big Crop -->
+          <div class="v-card big-crop-wrap">
+            <div class="big-crop-time tnum" id="bc-time">12:00</div>
+            <div class="big-crop-pills">
+              <span class="hud-pill" id="bc-date">DATE</span>
+              <span class="hud-pill tnum" id="bc-sec">:00</span>
+            </div>
+          </div>
+          <!-- C8: Matrix LED -->
+          <div class="v-card matrix-wrap">
+            <canvas id="matrix-rain-canvas"></canvas>
+            <div class="matrix-card">
+              <div style="font-size:11px;font-weight:800;letter-spacing:2px;color:#30D158;">MATRIX PHOSPHOR</div>
+              <div class="matrix-time tnum" id="mx-time">12:00:00</div>
+            </div>
+          </div>
+          <!-- C9: Weather Window Dual City/Local Clock -->
+          <div class="v-card weather-win-wrap" style="padding:0;">
+            <canvas id="weather-win-canvas"></canvas>
+            <div class="weather-win-hud">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+                <div>
+                  <div id="ww-city-name" style="font-size:14px;font-weight:800;letter-spacing:1.2px;color:rgba(255,255,255,0.88);">HONG KONG</div>
+                  <div id="ww-weather-desc" style="font-size:20px;font-weight:800;color:var(--accent);margin-top:2px;">--°</div>
+                </div>
+                <button class="hud-pill" id="ww-pick-city-btn">🌍 Change City</button>
+              </div>
+              <div class="weather-win-city-clock tnum" id="ww-city-clock">12:00:00</div>
+              <div>
+                <div class="weather-win-local-badge tnum" id="ww-local-clock">Your Local Time: 12:00</div>
+              </div>
+            </div>
+          </div>
         </div>
+        <div id="clocks-grid-drawer"></div>
         <div class="clocks-pills" id="clocks-pills"></div>
       </section>
 
-      <!-- PAGE 2: PHOTO FRAME -->
+      <!-- PAGE 2: STOCKS & 15-CURRENCY FX MARKET -->
+      <section class="h-page" id="page-stocks"></section>
+
+      <!-- PAGE 3: PHOTO FRAME -->
       <section class="h-page" id="page-photos">
         <div id="photo-a" class="photo-layer" style="opacity:1;"></div>
         <div id="photo-b" class="photo-layer" style="opacity:0;"></div>
@@ -960,9 +1029,13 @@
           <div id="pf-time" class="tnum" style="font-size:clamp(54px, 19vh, 92px); font-weight:900; letter-spacing:-3px; line-height:0.9;">12:00</div>
         </div>
         <button id="pf-add-btn" class="hud-pill" style="position:absolute; bottom:22px; left:50%; transform:translateX(-50%); color:var(--accent); z-index:20;">+ Add Photos</button>
+        <div id="pf-music-bar">
+          <button id="pf-music-play" class="hud-pill">▶</button>
+          <button id="pf-music-next" class="hud-pill">⏭</button>
+        </div>
       </section>
 
-      <!-- PAGE 3: UNICLOCK -->
+      <!-- PAGE 4: STANDFLOW CLOCK -->
       <section class="h-page" id="page-uniclock">
         <div id="uniq-stage">
           <div id="uniq-media-bg" style="display:none;"></div>
@@ -984,8 +1057,9 @@
     <div class="mode-tabs" id="mode-tabs">
       <button class="mode-tab active" data-page="0">Widgets</button>
       <button class="mode-tab" data-page="1">Clocks</button>
-      <button class="mode-tab" data-page="2">Photos</button>
-      <button class="mode-tab" data-page="3">UniClock</button>
+      <button class="mode-tab" data-page="2">Stocks</button>
+      <button class="mode-tab" data-page="3">Photos</button>
+      <button class="mode-tab" data-page="4">StandFlow Clock</button>
     </div>
     <div style="display:flex; align-items:center; gap:8px;">
       <button class="hud-pill" id="fullscreen-btn">⛶ Fullscreen</button>
@@ -1021,13 +1095,17 @@
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <div>
           <div style="font-size:20px; font-weight:800;">StandBy Settings</div>
-          <div style="font-size:12px; color:rgba(255,255,255,0.55);">Web Fullscreen Edition · v1.6.2</div>
+          <div style="font-size:12px; color:rgba(255,255,255,0.55);">Web Fullscreen Edition · v1.9.1F</div>
         </div>
         <button id="close-settings-btn" class="s-btn" style="border-radius:99px; padding:8px 18px;">Done</button>
       </div>
       <div class="settings-cols" id="settings-body"></div>
     </div>
   </div>
+
+  <div class="v191-modal" id="v191-chart-modal"></div>
+  <div class="v191-modal" id="v191-map-modal"></div>
+  <div class="v191-modal" id="v191-city-modal"></div>
 
   <!-- Hidden Inputs & Audio -->
   <input type="file" id="photo-input" accept="image/*" multiple style="display:none;">
@@ -1036,6 +1114,7 @@
   <audio id="bg-audio"></audio>
 </div>
 
+<script src="./standby-v191f.js"></script>
 <script>
 (function() {
   'use strict';
@@ -1055,7 +1134,8 @@
     { label: '16:9 Classic', ratio: 16 / 9 },
     { label: '16:10 MacBook', ratio: 16 / 10 },
     { label: '4:3 iPad', ratio: 4 / 3 },
-    { label: '21:9 Ultrawide', ratio: 21 / 9 }
+    { label: '21:9 Ultrawide', ratio: 21 / 9 },
+    { label: '3:2 MatePad', ratio: 3 / 2 }
   ];
 
   var PALETTES = [
@@ -1070,10 +1150,15 @@
   var WATCH_FACES = [
     'StandBy Studio', 'Swiss Railway', 'Diver Submariner',
     'Bauhaus Minimal', 'Pilot Flieger', 'Chronograph Speed',
-    'Casio GMW-BZ5000D'
+    'Casio GMW-BZ5000D', 'GMT Master II', 'California Dial',
+    'Art Deco Dress', 'Field Military', 'Minimalist Dot'
   ];
 
-  var CLOCK_STYLES = ['Float Bold', '3D Flip', 'Solar Glow', 'Swiss Dock'];
+  var CLOCK_STYLES = [
+    'Float Bold', '3D Flip', 'Solar Map', 'World Cities',
+    'Swiss Dock', 'Nixie Tube', 'Neon Tube', 'Big Crop',
+    'Matrix LED', 'Weather Window'
+  ];
 
   var UNIQ_LIGHT_BG = [
     { name: 'Uniqlo Red', color: '#ED1C24' },
@@ -1151,7 +1236,15 @@
     uniqPhotoBackdrop: false,
     uniqTickSound: false,
     uniqHourlyChime: false,
-    uniqVolume: 0.5
+    uniqVolume: 0.5,
+    appLanguage: 0,
+    clockFontIdx: 0,
+    customCurrencyCode: '',
+    customCurrencyPairs: ['USD/HKD', 'EUR/USD', 'USD/JPY', 'GBP/USD'],
+    stockExchangeIdx: 0,
+    customStockTickers: ['NVDA', 'AAPL', '0700.HK'],
+    timerMode: 0,
+    weatherTz: ''
   };
 
   function getPhotoKey(item) {
@@ -1533,9 +1626,9 @@
 
   // Horizontal & Vertical Paging
   function setPage(idx) {
-    settings.page = Math.max(0, Math.min(3, idx));
+    settings.page = Math.max(0, Math.min(4, idx));
     saveSettings();
-    document.getElementById('h-track').style.transform = 'translateX(' + (-settings.page * 25) + '%)';
+    document.getElementById('h-track').style.transform = 'translateX(' + (-settings.page * 20) + '%)';
     var tabs = document.querySelectorAll('.mode-tab');
     for (var i = 0; i < tabs.length; i++) {
       tabs[i].classList.toggle('active', i === settings.page);
@@ -1543,26 +1636,25 @@
   }
 
   function setLeftStack(idx) {
-    settings.leftIdx = (idx + 2) % 2;
+    settings.leftIdx = (idx + 3) % 3;
     saveSettings();
     document.getElementById('left-v-track').style.transform = 'translateY(' + (-settings.leftIdx * 100) + '%)';
-    renderDots('left-dots', 2, settings.leftIdx, setLeftStack);
+    renderDots('left-dots', 3, settings.leftIdx, setLeftStack);
   }
 
   function setRightStack(idx) {
-    settings.rightIdx = (idx + 6) % 6;
+    settings.rightIdx = (idx + 8) % 8;
     saveSettings();
     document.getElementById('right-v-track').style.transform = 'translateY(' + (-settings.rightIdx * 100) + '%)';
-    renderDots('right-dots', 6, settings.rightIdx, setRightStack);
+    renderDots('right-dots', 8, settings.rightIdx, setRightStack);
   }
 
   function setClockStyle(idx) {
-    settings.clockStyle = (idx + 4) % 4;
+    settings.clockStyle = (idx + 10) % 10;
     saveSettings();
     document.getElementById('clocks-v-track').style.transform = 'translateY(' + (-settings.clockStyle * 100) + '%)';
-    var btns = document.querySelectorAll('.clock-pill-btn');
-    for (var i = 0; i < btns.length; i++) {
-      btns[i].classList.toggle('active', i === settings.clockStyle);
+    if (window.StandByV191F && window.StandByV191F.updateClocksCompactHud) {
+      window.StandByV191F.updateClocksCompactHud();
     }
   }
 
@@ -1599,7 +1691,7 @@
     if (Math.abs(dx) < 38 && Math.abs(dy) < 38) return;
     showHud();
     if (Math.abs(dx) > Math.abs(dy)) {
-      if (dx < -40 && settings.page < 3) setPage(settings.page + 1);
+      if (dx < -40 && settings.page < 4) setPage(settings.page + 1);
       else if (dx > 40 && settings.page > 0) setPage(settings.page - 1);
     } else {
       var step = dy < 0 ? 1 : -1;
@@ -1679,6 +1771,7 @@
       }
       weather = {
         city: settings.city,
+        timezone: data.timezone || '',
         tempC: data.current.temperature_2m,
         humidity: data.current.relative_humidity_2m,
         isDay: data.current.is_day === 1,
@@ -1688,6 +1781,7 @@
         maxC: daily.length ? daily[0].max : data.current.temperature_2m + 3,
         daily: daily
       };
+      if (data.timezone) { settings.weatherTz = data.timezone; saveSettings(); }
       renderWeatherWidgets();
     }).catch(function() {});
   }
@@ -1861,6 +1955,11 @@
         ctx.fillStyle = bg;
         ctx.fillRect(x - 1, midY + halfS - 0.5, s + 2, (y + h - s - (midY + halfS)) + 1);
       }
+    }
+
+    if (faceIdx >= 7 && window.StandByV191F && window.StandByV191F.drawExtraWatchFace) {
+      window.StandByV191F.drawExtraWatchFace(ctx, dim, date, faceIdx, accent);
+      return;
     }
 
     if (faceIdx === 6) {
@@ -2209,7 +2308,8 @@
     pill.style.display = 'inline-flex';
     pill.textContent = fmtTemp(weather.tempC) + ' ' + weather.city;
     document.getElementById('fl-weather').textContent = weather.city + ' · ' + fmtTemp(weather.tempC) + ' ' + weatherLabel(weather.code, weather.isDay);
-    document.getElementById('sg-weather').textContent = weather.city + '  ' + fmtTemp(weather.tempC) + '  •  ' + weatherLabel(weather.code, weather.isDay);
+    var sgWeatherEl = document.getElementById('sg-weather');
+    if (sgWeatherEl) sgWeatherEl.textContent = weather.city + '  ' + fmtTemp(weather.tempC) + '  •  ' + weatherLabel(weather.code, weather.isDay);
     document.getElementById('sw-weather').textContent = fmtTemp(weather.tempC) + ' · ' + weatherLabel(weather.code, weather.isDay);
     document.getElementById('pf-weather').textContent = weather.city + ' · ' + fmtTemp(weather.tempC);
   }
@@ -2267,6 +2367,7 @@
         timerPresetMin = parseInt(this.getAttribute('data-preset'), 10);
         timerRemainingSec = timerPresetMin * 60;
         renderTimerWidget();
+        if (window.StandByV191F && window.StandByV191F.enhanceTimerWidget) window.StandByV191F.enhanceTimerWidget();
       });
     }
     document.getElementById('tm-start').addEventListener('click', function(e) {
@@ -2274,12 +2375,14 @@
       if (timerRemainingSec === 0) timerRemainingSec = timerPresetMin * 60;
       timerRunning = !timerRunning;
       renderTimerWidget();
+      if (window.StandByV191F && window.StandByV191F.enhanceTimerWidget) window.StandByV191F.enhanceTimerWidget();
     });
     document.getElementById('tm-reset').addEventListener('click', function(e) {
       e.stopPropagation();
       timerRunning = false;
       timerRemainingSec = timerPresetMin * 60;
       renderTimerWidget();
+      if (window.StandByV191F && window.StandByV191F.enhanceTimerWidget) window.StandByV191F.enhanceTimerWidget();
     });
   }
 
@@ -2730,7 +2833,7 @@
     // Beat transition & sound
     if (beat !== lastUniqBeat) {
       lastUniqBeat = beat;
-      if (settings.page === 3) playUniqTick();
+      if (settings.page === 4) playUniqTick();
 
       var dir = beat % 4;
       var enterTx = dir === 0 ? 'translateX(40px)' : (dir === 1 ? 'translateY(40px)' : (dir === 2 ? 'translateX(-40px)' : 'translateY(-40px)'));
@@ -2963,7 +3066,7 @@
     if (settings.page === 0 && settings.leftIdx === 0) {
       drawAnalogWatch(document.getElementById('widget-analog-canvas'), d, settings.watchFaceIdx);
     }
-    if (settings.page === 1 && settings.clockStyle === 3) {
+    if (settings.page === 1 && settings.clockStyle === 4) {
       drawAnalogWatch(document.getElementById('swiss-analog-canvas'), d, settings.watchFaceIdx);
     }
 
@@ -2999,7 +3102,8 @@
         if (showSs) triggerFlipCard('fl-card-ss', ssDisp, 'SEC', 300);
       }
 
-      document.getElementById('sg-time').textContent = hrUnpadded + ':' + mmDisp;
+      var sgTimeEl = document.getElementById('sg-time');
+      if (sgTimeEl) sgTimeEl.textContent = hrUnpadded + ':' + mmDisp;
       var sgSs = document.getElementById('sg-ss');
       if (sgSs) { sgSs.style.display = showSs ? 'inline' : 'none'; sgSs.textContent = ':' + ssDisp; }
 
@@ -3028,7 +3132,8 @@
       var dateStr = WEEKDAYS[d.getDay()].toUpperCase() + ', ' + MONTHS_SHORT[d.getMonth()].toUpperCase() + ' ' + d.getDate();
       document.getElementById('fc-date').textContent = dateStr;
       document.getElementById('fl-date').textContent = (WEEKDAYS[d.getDay()] + ' • ' + MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear()).toUpperCase();
-      document.getElementById('sg-date').textContent = WEEKDAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()].charAt(0) + MONTHS[d.getMonth()].slice(1).toLowerCase() + ' ' + d.getDate();
+      var sgDateEl = document.getElementById('sg-date');
+      if (sgDateEl) sgDateEl.textContent = WEEKDAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()].charAt(0) + MONTHS[d.getMonth()].slice(1).toLowerCase() + ' ' + d.getDate();
       document.getElementById('sw-dow').textContent = WEEKDAYS[d.getDay()].toUpperCase();
       document.getElementById('sw-md').textContent = MONTHS_SHORT[d.getMonth()] + ' ' + d.getDate();
       document.getElementById('pf-date').textContent = dateStr;
@@ -3355,6 +3460,9 @@
       uniqMedia.forEach(function(m) { URL.revokeObjectURL(m.url); });
       uniqMedia = []; lastUniqBeat = -1; updateUniqClock(new Date(nowMs())); renderSettingsModal();
     });
+    if (window.StandByV191F && window.StandByV191F.enhanceSettingsModal) {
+      window.StandByV191F.enhanceSettingsModal();
+    }
   }
 
   function escapeHtml(str) {
@@ -3552,7 +3660,7 @@
 
     if (e.key === 'ArrowRight') {
       showHud();
-      if (settings.page < 3) setPage(settings.page + 1);
+      if (settings.page < 4) setPage(settings.page + 1);
     } else if (e.key === 'ArrowLeft') {
       showHud();
       if (settings.page > 0) setPage(settings.page - 1);
@@ -3606,6 +3714,25 @@
   showHud();
   requestWakeLock();
   requestAnimationFrame(tick);
+  if (window.StandByV191F && window.StandByV191F.init) {
+    window.StandByV191F.init({
+      settings: settings,
+      saveSettings: saveSettings,
+      nowMs: nowMs,
+      getWeather: function () { return weather; },
+      setCity: function (n, lat, lon) { settings.city = n; settings.lat = lat; settings.lon = lon; saveSettings(); fetchWeather(); },
+      PALETTES: PALETTES,
+      CLOCK_STYLES: CLOCK_STYLES,
+      WATCH_FACES: WATCH_FACES,
+      setClockStyle: setClockStyle,
+      setPage: setPage,
+      showHud: showHud,
+      renderSettingsModal: renderSettingsModal,
+      mediaToggle: mediaToggle,
+      mediaNext: mediaNext,
+      getMediaState: getMediaState
+    });
+  }
 })();
 </script>
 </body>

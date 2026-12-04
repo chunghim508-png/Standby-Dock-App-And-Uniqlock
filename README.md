@@ -6,13 +6,13 @@ An iPhone **StandBy-inspired** horizontal smart display built with **Kotlin + Je
 
 ## Choose Your Edition (`github-pages/`)
 
-| Edition | Target Devices | Entry File | Highlights |
+| Edition | Target Devices | Entry / Download | Highlights |
 | :--- | :--- | :--- | :--- |
-| **Standby (Full `1.9.1F`)** | Android 7.0+ (`minSdk 24`) phones & tablets, Samsung One UI, HarmonyOS MatePad | [`Standby.apk`](./Standby.apk) (`87.53 MB`, `com.alvinkwan.standby`) | Installs side-by-side with Lite; full EN/繁體中文/日本語 localization with SIL OFL 1.1 CJK fonts (`Huninn`, `M PLUS Rounded 1c`), NASA Blue/Black Marble World Map, 3 city timelapse videos, 15 classical tracks + shuffle, 15 clock fonts, 1-minute stock graphs w/ Y/X legends & High/Low markers, **15-currency real-time FX Market & Custom Currency Watchlist w/ 1D/1M graphs**, customizable Reference Local Currency (+ device location option), 3-row localized company names, Daily 3 Stock Picks w/ reasons, **Quote of the Day**, **Meme of the Day**, Weather Window dual city/local clock, StandFlow Clock & hierarchical Sub-page Settings |
-| **Standby Lite (`1.9.1L`)** | Android 7.0+ phones & tablets wanting a lightweight build | [`Standby Lite.apk`](./Standby%20Lite.apk) (`16.20 MB`, `com.alvinkwan.standby.lite`) | Installs side-by-side with Full; compact Choice Slider Settings, Daily 3 Stock Picks, Weather Window dual city/local clock, StandFlow Clock, 3 offline classical tracks + shuffle, Tomato Timer, Photos page music, push notifications, calls & alarms |
-| **Web Portal / Launcher** | Any browser | [`github-pages/index.html`](./github-pages/index.html) | Lets visitors choose Desktop Web Player, Mobile Web Player, Full APK (`1.9.1F`), or Lite APK (`1.9.1L`) |
-| **Web Player (Desktop / Tablet)** | PC, Mac, iPad, MatePad browsers | [`github-pages/web.html`](./github-pages/web.html) | Zero-install interactive StandBy clock, Casio MIP dial, 3D split-flap flip clock, StandFlow Clock, media wave dot & aspect ratio framing |
-| **Mobile Web Player** | Phone browsers | [`github-pages/mobile.html`](./github-pages/mobile.html) | Mobile-tuned StandBy web experience with responsive touch navigation & aspect ratio presets |
+| **Standby (Full `1.9.1F`)** | Android 7.0+ (`minSdk 24`) phones & tablets, Samsung One UI, HarmonyOS MatePad | **GitHub Releases** (`Standby.apk`, `87.53 MB`, `com.alvinkwan.standby`) *(hosted on Releases because it exceeds GitHub's 25 MB web upload limit)* | Installs side-by-side with Lite; full EN/繁體中文/日本語 localization with SIL OFL 1.1 CJK fonts (`Huninn`, `M PLUS Rounded 1c`), NASA Blue/Black Marble World Map, 3 city timelapse videos, 15 classical tracks + shuffle, 15 clock fonts, 1-minute stock graphs w/ Y/X legends & High/Low markers, **15-currency real-time FX Market & Custom Currency Watchlist w/ 1D/1M graphs**, customizable Reference Local Currency (+ device location option), 3-row localized company names, Daily 3 Stock Picks w/ reasons, **Quote of the Day**, **Meme of the Day**, Weather Window dual city/local clock, StandFlow Clock & hierarchical Sub-page Settings |
+| **Standby Lite (`1.9.1L`)** | Android 7.0+ phones & tablets wanting a lightweight `< 25 MB` build | [`Standby Lite.apk`](./Standby%20Lite.apk) (`16.20 MB`, `com.alvinkwan.standby.lite`) | Direct `<25 MB` download & installs side-by-side with Full; compact Choice Slider Settings, Daily 3 Stock Picks, Weather Window dual city/local clock, StandFlow Clock, 3 offline classical tracks + shuffle, Tomato Timer, Photos page music, push notifications, calls & alarms |
+| **Web Portal / Launcher** | Any browser | [`index.html`](./index.html) | Lets visitors choose Desktop Web Viewer (`v1.9.1F`), Mobile Web Viewer (`v1.9.1F`), Full APK (`v1.9.1F` on GitHub Releases), or Lite APK (`v1.9.1L`) |
+| **Web Viewer (`v1.9.1F`)** | PC, Mac, iPad, MatePad browsers | [`web.html`](./web.html) | Full **`v1.9.1F`** browser edition: 5 tabs (`Widgets`, `Clocks`, `Stocks`, `Photos`, `StandFlow Clock`), 10 clocks (Solar Map, World Cities, Weather Window dual clock, Nixie, Neon, Big Crop, Matrix), 12 analog dials, 6-slide Stocks & 15-Currency FX Market w/ `1D`/`1M` graphs, Reference Currency, Quote/Meme widgets, Tomato Timer & EN/繁體中文/日本語 |
+| **Mobile Web Viewer (`v1.9.1F`)** | Phone browsers (iOS Safari / Android Chrome) | [`mobile.html`](./mobile.html) | Mobile-tuned **`v1.9.1F`** web experience with full Stocks & 15-Currency FX Market, 10 clocks, 12 dials, Tomato Timer, EN/繁體中文/日本語 & 1600px photo downscaling |
 
 ---
 
@@ -113,7 +113,10 @@ In the **Clocks** tab, swipe vertically or use the bottom auto-scrolling **Exten
 
 ## Quick Setup on Your Device
 
-1. **Install APK**: Download [`Standby.apk`](./Standby.apk) (`87.53 MB`, `Standby`) and/or [`Standby Lite.apk`](./Standby%20Lite.apk) (`16.20 MB`, `Standby Lite`) — they use separate package IDs (`com.alvinkwan.standby` vs `com.alvinkwan.standby.lite`) so you can install and test both side-by-side on any Android (`7.0+`) phone/tablet or Huawei **HarmonyOS** tablet.
+1. **Install APK**:
+   - **Standby Full (`1.9.1F`)**: Download `Standby.apk` (`87.53 MB`, `com.alvinkwan.standby`) from **GitHub Releases** (hosted on Releases because it exceeds GitHub's 25 MB web upload limit).
+   - **Standby Lite (`1.9.1L`)**: Download [`Standby Lite.apk`](./Standby%20Lite.apk) (`16.20 MB`, `com.alvinkwan.standby.lite`) directly or from Releases.
+   - Both APKs use separate package IDs (`com.alvinkwan.standby` vs `com.alvinkwan.standby.lite`) so you can install and test both side-by-side on any Android (`7.0+`) phone/tablet or Huawei **HarmonyOS** tablet.
 2. **Optional Permissions (in Settings)**:
    - **Notification Access**: Enables **Now Playing**, **Dynamic Island / Wave Dot**, and **Selected-App Push Notifications**.
    - **Device System Brightness**: Lets the StandBy slider adjust your phone/tablet hardware backlight.
@@ -124,9 +127,10 @@ In the **Clocks** tab, swipe vertically or use the bottom auto-scrolling **Exten
 
 ## Deploying to GitHub Pages
 
-1. Commit and push the contents of [`github-pages/`](./github-pages) (`index.html`, `web.html`, `mobile.html`, `StandBy-RedmiNote9Pro.apk`, `README.md`) to your repository (`main` branch or `/docs` / `gh-pages` folder).
-2. In your GitHub repo go to **Settings → Pages → Build and deployment**, select your branch & folder pointing to `github-pages/`, and save.
-3. Share the generated GitHub Pages URL — users can pick the **Desktop Web Player**, **Mobile Web Player**, or **Android/HarmonyOS APK** from one clean landing page.
+1. Commit and push the files in `github-pages/` (`index.html`, `web.html`, `mobile.html`, `standby-v191f.css`, `standby-v191f.js`, `Standby Lite.apk`, `README.md`) to your repository (`main` branch or `/docs` / `gh-pages` folder). All files inside `github-pages/` stay strictly **under 25 MB**.
+2. Upload the local full APK build (`Standby.apk`, `87.53 MB`) as an asset on a **GitHub Release** (since it exceeds 25 MB and cannot be uploaded directly via GitHub web commits). `index.html` automatically links the Full edition card to your repository's **Releases** page on `*.github.io`.
+3. In your GitHub repo go to **Settings → Pages → Build and deployment**, select your branch & folder pointing to `github-pages/`, and save.
+4. Share the generated GitHub Pages URL — users can launch the **`v1.9.1F` Web Viewer** (`web.html` / `mobile.html`), download **Standby Lite (`1.9.1L`)**, or grab **Standby Full (`1.9.1F`)** from **GitHub Releases** on one clean landing page.
 
 ---
 
